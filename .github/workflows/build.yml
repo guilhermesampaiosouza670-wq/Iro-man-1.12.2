@@ -1,0 +1,59 @@
+name: Build Iron Man Expansion Audio
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'IronMan_Forge1122_Source_CORRIGIDO_PARA_BUILD.zip'
+      - '.github/workflows/build.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Set up Gradle 4.10.3
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '4.10.3'
+
+      - name: Extract source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p source_unpack
+          unzip -q IronMan_Forge1122_Source_CORRIGIDO_PARA_BUILD.zip -d source_unpack
+          test -f source_unpack/IronMan_Forge1122_Source_Ready/build.gradle
+
+      - name: Build mod JAR
+        shell: bash
+        run: |
+          set -o pipefail
+          gradle -p source_unpack/IronMan_Forge1122_Source_Ready clean build --no-daemon --stacktrace 2>&1 | tee build.log
+
+      - name: Upload compiled JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: IronMan-Expansion-Audio-1.12.2
+          path: source_unpack/IronMan_Forge1122_Source_Ready/build/libs/*.jar
+          if-no-files-found: error
+
+      - name: Upload build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ironman-build-diagnostics
+          path: build.log
+          if-no-files-found: warn
