@@ -1,0 +1,12 @@
+Mod/arquivo,resultado da auditoria,status
+Extra Golems,"Já há porta oficial 1.16.5; usar release/beta oficial, não renomear o JAR 1.12.2.",Pode instalar separadamente
+DFHeroes,"Addonpack de recursos: 137 conjuntos e 493 receitas catalogados. Recriação independente parcial em Injogavel Reborn.",Parcial: armaduras + passivos mapeados; receitas de bancada/Tier e poderes especiais pendentes
+Electroblob's Wizardry,"JAR 1.12.2 contém classes compiladas e recursos, sem .java. Página oficial lista versões 1.12.2, não 1.16.5.",Recriar sistema de magia ou manter em perfil 1.12.2
+HeroesExpansion,"Dependência direta de LucraftCore 1.12.2; 333 classes compiladas, sem fontes no JAR.",Não existe conversão binária segura; recursos de armaduras extra aproveitados na recriação
+Spider-Verse extra suits,Addonpack: 223 definições de trajes extraídas (215 notenoughheroes + 8 heroes_extra).,Parcial: itens/metadata/texturas adicionados à base
+Infinityraft,"JAR 1.12.2 com 64 classes compiladas, sem fontes; não validada versão equivalente 1.16.5.",Recriar em módulo próprio ou substituir por outro mod sem garantir equivalência
+Matterfall Ben 10,"Addonpack Lucraft 1.12.2: 62 suitsets, 284 poderes JSON, requer sistemas antigos.",Parcial: metadados/texturas aproveitados; transformação/Omnitrix e comandos não portados
+PymTech,Há PymTech-1.16.4-2.1.1 publicado como Beta para Forge 1.16.5.,Instalar versão oficial 1.16.5
+Speedster Heroes,Repositório de arquivos oficial lista apenas versões até 1.12.2; depende de LucraftCore.,Recriar velocidade/anel e habilidades no módulo próprio
+The Fifth World,"JAR 1.12.2 com classes compiladas, sem fontes; descrito como mod para LucraftCore.",Recriar genética/seringas e poderes
+Wizardry Golems,Addon de Electroblob Wizardry; arquivos oficiais listam apenas 1.12.2.,Recriar golemancia ou usar conjunto compatível no perfil 1.12.2
