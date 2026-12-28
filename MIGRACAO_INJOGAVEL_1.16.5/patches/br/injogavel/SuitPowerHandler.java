@@ -18,6 +18,7 @@ import net.minecraft.potion.Effect;
 import net.minecraft.potion.EffectInstance;
 import net.minecraft.potion.Effects;
 import net.minecraft.util.math.AxisAlignedBB;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.util.text.StringTextComponent;
 import net.minecraftforge.event.TickEvent;
@@ -281,6 +282,8 @@ public final class SuitPowerHandler {
                     tell(player, "Defesa auxiliar ativada.");
                 }
                 return 240;
+            case "the-fifth-world:bonemeal_area":
+                return boneMealArea(player);
             case "heroesexpansion:spider_sense": {
                 List<MonsterEntity> nearby = player.world.getEntitiesWithinAABB(
                         MonsterEntity.class, player.getBoundingBox().grow(14.0D), LivingEntity::isAlive);
@@ -296,6 +299,23 @@ public final class SuitPowerHandler {
             default:
                 return -1;
         }
+    }
+
+    private static int boneMealArea(ServerPlayerEntity player) {
+        int grown = 0;
+        BlockPos center = player.getPosition();
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                for (int y = -1; y <= 1; y++) {
+                    BlockPos target = center.add(x, y, z);
+                    boolean applied = net.minecraft.item.BoneMealItem.applyBonemeal(
+                            new ItemStack(net.minecraft.item.Items.BONE_MEAL), player.world, target, player);
+                    if (applied) grown++;
+                }
+            }
+        }
+        tell(player, "Crescimento vegetal aplicado em " + grown + " bloco(s).");
+        return grown > 0 ? 400 : -1;
     }
 
     private static boolean beamAttack(ServerPlayerEntity player, float damage, boolean fire, boolean freezing) {
@@ -505,7 +525,8 @@ public final class SuitPowerHandler {
                 || "lucraftcore:fire_punch".equals(id)
                 || "lucraftcore:set_punch".equals(id)
                 || "lucraftcore:size_change".equals(id)
-                || "lucraftcore:toggle_power".equals(id);
+                || "lucraftcore:toggle_power".equals(id)
+                || "the-fifth-world:bonemeal_area".equals(id);
     }
 
     private static Effect passiveEffect(String id) {
@@ -570,6 +591,7 @@ public final class SuitPowerHandler {
             case "lucraftcore:set_punch": return "Golpe energizado";
             case "lucraftcore:size_change": return "Força ampliada";
             case "lucraftcore:toggle_power": return "Alternar poder";
+            case "the-fifth-world:bonemeal_area": return "Crescimento vegetal";
             default: return id;
         }
     }
