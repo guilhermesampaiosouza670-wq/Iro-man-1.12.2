@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.util.DamageSource;
 import net.minecraft.entity.monster.MonsterEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
@@ -212,33 +211,8 @@ public final class SuitPowerHandler {
                 player.addPotionEffect(new EffectInstance(Effects.WATER_BREATHING, 300, 0, true, true));
                 tell(player, "Mobilidade aquática ativada.");
                 return 400;
-            case "lucraftcore:energy_blast":
-                return beamAttack(player, 8.0F, false, false) ? 100 : -1;
-            case "heroesexpansion:photon_blast":
-                return beamAttack(player, 11.0F, false, false) ? 140 : -1;
-            case "heroesexpansion:heat_vision":
-                return beamAttack(player, 9.0F, true, false) ? 100 : -1;
-            case "heroesexpansion:lightning_attack":
-            case "heroesexpansion:lightning_strike":
-            case "speedsterheroes:lightning_throw":
-                return lightningAttack(player) ? 160 : -1;
-            case "heroesexpansion:freeze_breath":
-                return freezeAttack(player) ? 160 : -1;
             case "heroesexpansion:x_ray":
                 return xRay(player);
-            case "heroesexpansion:grab_entity":
-                return grabTarget(player) ? 100 : -1;
-            case "heroesexpansion:black_hole":
-                blackHole(player);
-                return 500;
-            case "speedsterheroes:blade":
-                player.addPotionEffect(new EffectInstance(Effects.STRENGTH, 160, 2, true, true));
-                player.addPotionEffect(new EffectInstance(Effects.SPEED, 160, 1, true, true));
-                tell(player, "Lâminas de velocidade energizadas.");
-                return 300;
-            case "speedsterheroes:arm_vortex":
-                armVortex(player);
-                return 240;
             case "speedsterheroes:phasing":
                 player.addPotionEffect(new EffectInstance(Effects.INVISIBILITY, 100, 0, true, false));
                 player.addPotionEffect(new EffectInstance(Effects.RESISTANCE, 100, 1, true, true));
@@ -255,16 +229,6 @@ public final class SuitPowerHandler {
                 return blink(player, 16) ? 240 : -1;
             case "speedsterheroes:dimension_breach":
                 return blink(player, 24) ? 400 : -1;
-            case "lucraftcore:fire_punch":
-                player.addPotionEffect(new EffectInstance(Effects.STRENGTH, 140, 2, true, true));
-                player.addPotionEffect(new EffectInstance(Effects.FIRE_RESISTANCE, 140, 0, true, false));
-                tell(player, "Punhos incendiários carregados.");
-                return 280;
-            case "lucraftcore:set_punch":
-                player.addPotionEffect(new EffectInstance(Effects.STRENGTH, 120, 2, true, true));
-                player.addPotionEffect(new EffectInstance(Effects.HASTE, 120, 1, true, true));
-                tell(player, "Potência do golpe ajustada.");
-                return 220;
             case "lucraftcore:size_change":
                 player.addPotionEffect(new EffectInstance(Effects.STRENGTH, 240, 2, true, true));
                 player.addPotionEffect(new EffectInstance(Effects.RESISTANCE, 240, 1, true, true));
@@ -308,71 +272,6 @@ public final class SuitPowerHandler {
         return grown > 0 ? 400 : -1;
     }
 
-    private static boolean beamAttack(ServerPlayerEntity player, float damage, boolean fire, boolean freezing) {
-        LivingEntity target = targetInSight(player, 24.0D);
-        if (target == null) {
-            tell(player, "Nenhum alvo na linha de visão.");
-            return false;
-        }
-        target.attackEntityFrom(DamageSource.MAGIC, damage);
-        if (fire) target.setFire(5);
-        if (freezing) target.addPotionEffect(new EffectInstance(Effects.SLOWNESS, 120, 2));
-        target.setMotion(target.getMotion().add(0.0D, 0.15D, 0.0D));
-        target.velocityChanged = true;
-        tell(player, fire ? "Raio térmico disparado." : "Rajada de energia disparada.");
-        return true;
-    }
-
-    private static boolean lightningAttack(ServerPlayerEntity player) {
-        LivingEntity target = targetInSight(player, 20.0D);
-        if (target == null) {
-            tell(player, "Nenhum alvo na linha de visão.");
-            return false;
-        }
-        target.attackEntityFrom(DamageSource.MAGIC, 10.0F);
-        target.addPotionEffect(new EffectInstance(Effects.SLOWNESS, 100, 1));
-        target.addPotionEffect(new EffectInstance(Effects.GLOWING, 80, 0));
-        tell(player, "Descarga elétrica atingiu o alvo.");
-        return true;
-    }
-
-    private static boolean freezeAttack(ServerPlayerEntity player) {
-        LivingEntity target = targetInSight(player, 18.0D);
-        if (target == null) {
-            tell(player, "Nenhum alvo na linha de visão.");
-            return false;
-        }
-        target.attackEntityFrom(DamageSource.MAGIC, 4.0F);
-        target.addPotionEffect(new EffectInstance(Effects.SLOWNESS, 180, 3));
-        target.addPotionEffect(new EffectInstance(Effects.WEAKNESS, 180, 1));
-        tell(player, "Sopro congelante atingiu o alvo.");
-        return true;
-    }
-
-    private static LivingEntity targetInSight(ServerPlayerEntity player, double range) {
-        Vector3d eye = player.getEyePosition(1.0F);
-        Vector3d look = player.getLookVec();
-        AxisAlignedBB search = new AxisAlignedBB(eye, eye.add(look.scale(range))).grow(1.8D);
-        List<LivingEntity> candidates = player.world.getEntitiesWithinAABB(
-                LivingEntity.class, search, entity -> entity != player && entity.isAlive());
-        LivingEntity best = null;
-        double bestDistance = Double.MAX_VALUE;
-        for (LivingEntity entity : candidates) {
-            Vector3d center = entity.getPositionVec().add(0.0D, entity.getHeight() * 0.5D, 0.0D);
-            Vector3d delta = center.subtract(eye);
-            double along = delta.dotProduct(look);
-            if (along < 0.0D || along > range) continue;
-            Vector3d side = delta.subtract(look.scale(along));
-            double radius = 0.9D + entity.getWidth();
-            if (side.lengthSquared() > radius * radius) continue;
-            if (along < bestDistance) {
-                best = entity;
-                bestDistance = along;
-            }
-        }
-        return best;
-    }
-
     private static int xRay(ServerPlayerEntity player) {
         List<MonsterEntity> nearby = player.world.getEntitiesWithinAABB(
                 MonsterEntity.class, player.getBoundingBox().grow(24.0D), LivingEntity::isAlive);
@@ -382,50 +281,6 @@ public final class SuitPowerHandler {
         player.addPotionEffect(new EffectInstance(Effects.NIGHT_VISION, 200, 0, true, false));
         tell(player, "Visão de raio X: " + nearby.size() + " ameaça(s) detectada(s).");
         return 300;
-    }
-
-    private static boolean grabTarget(ServerPlayerEntity player) {
-        LivingEntity target = targetInSight(player, 18.0D);
-        if (target == null) {
-            tell(player, "Nenhum alvo para agarrar.");
-            return false;
-        }
-        Vector3d pull = player.getPositionVec().subtract(target.getPositionVec());
-        double length = Math.max(0.1D, pull.length());
-        target.setMotion(target.getMotion().add(pull.scale(0.72D / length)));
-        target.velocityChanged = true;
-        target.addPotionEffect(new EffectInstance(Effects.SLOWNESS, 50, 1));
-        tell(player, "Alvo puxado por força cinética.");
-        return true;
-    }
-
-    private static void blackHole(ServerPlayerEntity player) {
-        List<LivingEntity> nearby = player.world.getEntitiesWithinAABB(
-                LivingEntity.class, player.getBoundingBox().grow(9.0D),
-                entity -> entity != player && entity.isAlive());
-        for (LivingEntity entity : nearby) {
-            Vector3d pull = player.getPositionVec().subtract(entity.getPositionVec());
-            double length = Math.max(0.5D, pull.length());
-            entity.setMotion(entity.getMotion().add(pull.scale(0.48D / length)));
-            entity.attackEntityFrom(DamageSource.MAGIC, 3.0F);
-            entity.addPotionEffect(new EffectInstance(Effects.SLOWNESS, 80, 2));
-            entity.velocityChanged = true;
-        }
-        tell(player, "Singularidade criada: " + nearby.size() + " entidade(s) afetada(s).");
-    }
-
-    private static void armVortex(ServerPlayerEntity player) {
-        List<LivingEntity> nearby = player.world.getEntitiesWithinAABB(
-                LivingEntity.class, player.getBoundingBox().grow(5.0D),
-                entity -> entity != player && entity.isAlive());
-        for (LivingEntity entity : nearby) {
-            Vector3d push = entity.getPositionVec().subtract(player.getPositionVec());
-            double length = Math.max(0.1D, push.length());
-            entity.setMotion(entity.getMotion().add(push.scale(0.85D / length)).add(0.0D, 0.18D, 0.0D));
-            entity.attackEntityFrom(DamageSource.MAGIC, 6.0F);
-            entity.velocityChanged = true;
-        }
-        tell(player, "Vórtice de braços atingiu " + nearby.size() + " alvo(s).");
     }
 
     private static boolean blink(ServerPlayerEntity player, int maxDistance) {
@@ -496,24 +351,11 @@ public final class SuitPowerHandler {
                 || "heroesexpansion:kinetic_energy_absorption".equals(id)
                 || "speedsterheroes:water_running".equals(id)
                 || "lucraftcore:teleport".equals(id)
-                || "lucraftcore:energy_blast".equals(id)
-                || "heroesexpansion:photon_blast".equals(id)
-                || "heroesexpansion:heat_vision".equals(id)
-                || "heroesexpansion:lightning_attack".equals(id)
-                || "heroesexpansion:lightning_strike".equals(id)
-                || "speedsterheroes:lightning_throw".equals(id)
-                || "heroesexpansion:freeze_breath".equals(id)
                 || "heroesexpansion:x_ray".equals(id)
-                || "heroesexpansion:grab_entity".equals(id)
-                || "heroesexpansion:black_hole".equals(id)
-                || "speedsterheroes:blade".equals(id)
-                || "speedsterheroes:arm_vortex".equals(id)
                 || "speedsterheroes:phasing".equals(id)
                 || "speedsterheroes:time_remnant".equals(id)
                 || "heroesexpansion:portal".equals(id)
                 || "speedsterheroes:dimension_breach".equals(id)
-                || "lucraftcore:fire_punch".equals(id)
-                || "lucraftcore:set_punch".equals(id)
                 || "lucraftcore:size_change".equals(id)
                 || "lucraftcore:toggle_power".equals(id)
                 || "the-fifth-world:bonemeal_area".equals(id);
@@ -561,24 +403,11 @@ public final class SuitPowerHandler {
             case "heroesexpansion:kinetic_energy_absorption": return "Absorção cinética";
             case "speedsterheroes:water_running": return "Mobilidade aquática";
             case "lucraftcore:teleport": return "Salto espacial";
-            case "lucraftcore:energy_blast": return "Rajada de energia";
-            case "heroesexpansion:photon_blast": return "Raio de fótons";
-            case "heroesexpansion:heat_vision": return "Visão de calor";
-            case "heroesexpansion:lightning_attack":
-            case "heroesexpansion:lightning_strike":
-            case "speedsterheroes:lightning_throw": return "Descarga elétrica";
-            case "heroesexpansion:freeze_breath": return "Sopro congelante";
             case "heroesexpansion:x_ray": return "Visão de raio X";
-            case "heroesexpansion:grab_entity": return "Agarrão cinético";
-            case "heroesexpansion:black_hole": return "Singularidade";
-            case "speedsterheroes:blade": return "Lâminas de velocidade";
-            case "speedsterheroes:arm_vortex": return "Vórtice de braços";
             case "speedsterheroes:phasing": return "Fase evasiva";
             case "speedsterheroes:time_remnant": return "Rastro temporal";
             case "heroesexpansion:portal": return "Portal";
             case "speedsterheroes:dimension_breach": return "Ruptura dimensional";
-            case "lucraftcore:fire_punch": return "Soco flamejante";
-            case "lucraftcore:set_punch": return "Golpe energizado";
             case "lucraftcore:size_change": return "Força ampliada";
             case "lucraftcore:toggle_power": return "Alternar poder";
             case "the-fifth-world:bonemeal_area": return "Crescimento vegetal";
