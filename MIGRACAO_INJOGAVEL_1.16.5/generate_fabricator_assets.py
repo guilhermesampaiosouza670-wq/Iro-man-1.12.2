@@ -190,7 +190,7 @@ for controller, definition in omnitrix_recipes.items():
         "result": {"item": "injogavel:" + controller}
     }
     (crafting_dir / (controller + ".json")).write_text(
-        json.dumps(recipe, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        json.dumps(recipe, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 # Each next bench is assembled at the previous tier, using its new core.
 station_recipes = [
