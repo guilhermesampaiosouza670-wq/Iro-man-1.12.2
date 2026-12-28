@@ -57,7 +57,7 @@ def main(project):
             missing.append(ref)
             continue
         namespace, texture_path = ref.split(":", 1)
-        path = root / "src/main/resources/assets" / namespace / (texture_path + ".png")
+        path = root / "src/main/resources/assets" / namespace / texture_path
         if not path.is_file():
             missing.append(ref)
     if missing:
