@@ -14,6 +14,8 @@
 - Fabricator Tier I–V com interface de 14 entradas, catálogo de receitas e consumo das quantidades reais de ingredientes.
 - Materiais independentes que substituem itens antigos de LucraftCore/Infinity ausentes nesta versão.
 - Efeitos passivos de armaduras, mobilidade, visão, proteção e utilidades compatíveis.
+- 13 novas habilidades ofensivas/controle implementadas, elevando a 30 os IDs ativos de armadura suportados.
+- Habilidades de ataque aplicadas a criaturas hostis com alcance e recarga configurados; sem execução de comandos arbitrários importados.
 
 ## Limitações conhecidas
 - As transformações Omnitrix ainda não alteram o modelo do jogador para um alien 3D animado; os recursos de origem não incluem rigs completos para todas as espécies.

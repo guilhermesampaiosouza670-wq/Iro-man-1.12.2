@@ -10,6 +10,10 @@ resources = project / "src/main/resources/data/injogavel"
 suit_registry = (project / "src/main/java/br/injogavel/SuitRegistry.java").read_text(encoding="utf-8")
 fabricator_registry = (project / "src/main/java/br/injogavel/FabricatorRegistry.java").read_text(encoding="utf-8")
 omnitrix_registry = (project / "src/main/java/br/injogavel/OmnitrixRegistry.java").read_text(encoding="utf-8")
+suit_power = (project / "src/main/java/br/injogavel/SuitPowerHandler.java").read_text(encoding="utf-8")
+omnitrix_handler = (project / "src/main/java/br/injogavel/OmnitrixHandler.java").read_text(encoding="utf-8")
+key_bindings = (project / "src/main/java/br/injogavel/ClientKeyBindings.java").read_text(encoding="utf-8")
+ability_network = (project / "src/main/java/br/injogavel/AbilityNetwork.java").read_text(encoding="utf-8")
 
 registered = {"injogavel:" + item for item in re.findall(
     r'new PartSpec\("[^"]+",\s*"([a-z0-9_]+)"', suit_registry)}
@@ -62,5 +66,25 @@ for path in crafting_dir.glob("*.json"):
             continue
         raise SystemExit(f"Unknown crafting-table ingredient in {path.name}: {item_id}")
 
-print(f"Validated {len(recipes)} Fabricator recipes and {len(list(crafting_dir.glob('*.json')))} crafting-table recipes.")
+expected_powers = [
+    "lucraftcore:energy_blast", "heroesexpansion:photon_blast",
+    "heroesexpansion:lightning_attack", "heroesexpansion:lightning_strike",
+    "lucraftcore:fire_punch", "heroesexpansion:heat_vision",
+    "heroesexpansion:black_hole", "speedsterheroes:blade",
+    "speedsterheroes:lightning_throw", "speedsterheroes:arm_vortex",
+    "lucraftcore:set_punch", "heroesexpansion:freeze_breath",
+    "heroesexpansion:grab_entity", "speedsterheroes:wall_running"
+]
+for power in expected_powers:
+    if suit_power.count('"' + power + '"') < 2:
+        raise SystemExit(f"Ability is missing its activation or support registration: {power}")
+
+if "specialAbility(player)" not in ability_network or "OmnitrixHandler.specialAbility(player)" not in ability_network:
+    raise SystemExit("Omnitrix special-ability packet is not connected to the server handler.")
+if "GLFW.GLFW_KEY_V" not in key_bindings or "AbilityNetwork.sendToServer(2)" not in key_bindings:
+    raise SystemExit("Omnitrix V keybind is not registered and routed to the server.")
+if "savePreviousEffects" not in omnitrix_handler or "restorePreviousEffects" not in omnitrix_handler:
+    raise SystemExit("Omnitrix transformation effect restoration is missing.")
+
+print(f"Validated {len(recipes)} Fabricator recipes, {len(list(crafting_dir.glob('*.json')))} crafting-table recipes and {len(expected_powers)} added ability registrations.")
 print(f"Registered standalone item/block IDs checked: {len(registered)}")

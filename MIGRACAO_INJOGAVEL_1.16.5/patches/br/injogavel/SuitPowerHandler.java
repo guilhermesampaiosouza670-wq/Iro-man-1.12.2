@@ -250,9 +250,144 @@ public final class SuitPowerHandler {
                 return boneMealArea(player);
             case "lucraftcore:teleport":
                 return blink(player, 6) ? 160 : -1;
+            case "lucraftcore:energy_blast":
+                return beamAttack(player, 5.0F, 12.0D, 2.2D, 0, false, 260);
+            case "heroesexpansion:photon_blast":
+                return beamAttack(player, 7.0F, 16.0D, 2.4D, 0, true, 320);
+            case "heroesexpansion:lightning_attack":
+            case "speedsterheroes:lightning_throw":
+                return beamAttack(player, 6.0F, 14.0D, 2.5D, 0, true, 300);
+            case "heroesexpansion:lightning_strike":
+                return pulseAttack(player, 7.0F, 6.5D, 1.0D, false, 360);
+            case "lucraftcore:fire_punch":
+                return beamAttack(player, 8.0F, 5.0D, 3.0D, 5, false, 320);
+            case "heroesexpansion:heat_vision":
+                return beamAttack(player, 8.0F, 18.0D, 1.6D, 4, false, 340);
+            case "heroesexpansion:black_hole":
+                return blackHole(player);
+            case "speedsterheroes:blade":
+                return beamAttack(player, 9.0F, 4.5D, 2.8D, 0, false, 280);
+            case "speedsterheroes:arm_vortex":
+                return pulseAttack(player, 7.0F, 5.0D, 1.25D, false, 320);
+            case "lucraftcore:set_punch":
+                return pulseAttack(player, 11.0F, 5.5D, 1.5D, false, 420);
+            case "heroesexpansion:freeze_breath":
+                return freezeBreath(player);
+            case "heroesexpansion:grab_entity":
+                return grabNearestHostile(player);
+            case "speedsterheroes:wall_running":
+                player.addPotionEffect(new EffectInstance(Effects.SPEED, 180, 2, true, true));
+                player.addPotionEffect(new EffectInstance(Effects.JUMP_BOOST, 180, 1, true, true));
+                tell(player, "Corrida em paredes ativada: pressione Shift ao tocar uma parede.");
+                return 360;
             default:
                 return -1;
         }
+    }
+
+    private static List<MonsterEntity> targetsInFront(ServerPlayerEntity player, double range, double width) {
+        List<MonsterEntity> result = new ArrayList<>();
+        double lx = player.getLookVec().x;
+        double ly = player.getLookVec().y;
+        double lz = player.getLookVec().z;
+        double ox = player.getPosX();
+        double oy = player.getPosY() + player.getEyeHeight();
+        double oz = player.getPosZ();
+        List<MonsterEntity> candidates = player.world.getEntitiesWithinAABB(
+                MonsterEntity.class, player.getBoundingBox().grow(range), LivingEntity::isAlive);
+        double widthSquared = width * width;
+        for (MonsterEntity target : candidates) {
+            double dx = target.getPosX() - ox;
+            double dy = target.getPosY() + target.getHeight() * 0.5D - oy;
+            double dz = target.getPosZ() - oz;
+            double along = dx * lx + dy * ly + dz * lz;
+            if (along <= 0.0D || along > range) continue;
+            double distanceSquared = dx * dx + dy * dy + dz * dz;
+            double sideSquared = Math.max(0.0D, distanceSquared - along * along);
+            if (sideSquared <= widthSquared) result.add(target);
+        }
+        return result;
+    }
+
+    private static int beamAttack(ServerPlayerEntity player, float damage, double range,
+            double width, int fireSeconds, boolean reveal, int cooldown) {
+        List<MonsterEntity> targets = targetsInFront(player, range, width);
+        for (MonsterEntity target : targets) {
+            target.attackEntityFrom(net.minecraft.util.DamageSource.causePlayerDamage(player), damage);
+            if (fireSeconds > 0) target.setFire(fireSeconds);
+            if (reveal) target.addPotionEffect(new EffectInstance(Effects.GLOWING, 100, 0, true, false));
+        }
+        tell(player, "Rajada atingiu " + targets.size() + " criatura(s)."
+                + (fireSeconds > 0 ? " Efeito térmico aplicado." : ""));
+        return cooldown;
+    }
+
+    private static int pulseAttack(ServerPlayerEntity player, float damage, double radius,
+            double knockback, boolean fire, int cooldown) {
+        List<MonsterEntity> targets = player.world.getEntitiesWithinAABB(
+                MonsterEntity.class, player.getBoundingBox().grow(radius), LivingEntity::isAlive);
+        for (MonsterEntity target : targets) {
+            target.attackEntityFrom(net.minecraft.util.DamageSource.causePlayerDamage(player), damage);
+            if (fire) target.setFire(4);
+            double dx = target.getPosX() - player.getPosX();
+            double dz = target.getPosZ() - player.getPosZ();
+            double length = Math.max(0.25D, Math.sqrt(dx * dx + dz * dz));
+            target.setMotion(dx / length * knockback, 0.55D, dz / length * knockback);
+        }
+        tell(player, "Onda de impacto atingiu " + targets.size() + " criatura(s).");
+        return cooldown;
+    }
+
+    private static int blackHole(ServerPlayerEntity player) {
+        List<MonsterEntity> targets = player.world.getEntitiesWithinAABB(
+                MonsterEntity.class, player.getBoundingBox().grow(10.0D), LivingEntity::isAlive);
+        for (MonsterEntity target : targets) {
+            double dx = player.getPosX() - target.getPosX();
+            double dy = player.getPosY() + 0.7D - target.getPosY();
+            double dz = player.getPosZ() - target.getPosZ();
+            double length = Math.max(1.0D, Math.sqrt(dx * dx + dy * dy + dz * dz));
+            target.setMotion(dx / length * 0.85D, Math.max(0.2D, dy / length * 0.85D), dz / length * 0.85D);
+            target.addPotionEffect(new EffectInstance(Effects.SLOWNESS, 100, 2, true, false));
+            target.attackEntityFrom(net.minecraft.util.DamageSource.causePlayerDamage(player), 3.0F);
+        }
+        tell(player, "Campo gravitacional puxou " + targets.size() + " criatura(s).");
+        return 440;
+    }
+
+    private static int freezeBreath(ServerPlayerEntity player) {
+        List<MonsterEntity> targets = targetsInFront(player, 12.0D, 2.4D);
+        for (MonsterEntity target : targets) {
+            target.addPotionEffect(new EffectInstance(Effects.SLOWNESS, 160, 4, true, false));
+            target.addPotionEffect(new EffectInstance(Effects.WEAKNESS, 100, 1, true, false));
+            target.attackEntityFrom(net.minecraft.util.DamageSource.causePlayerDamage(player), 2.0F);
+        }
+        tell(player, "Sopro congelante imobilizou " + targets.size() + " criatura(s).");
+        return 400;
+    }
+
+    private static int grabNearestHostile(ServerPlayerEntity player) {
+        List<MonsterEntity> targets = targetsInFront(player, 12.0D, 2.2D);
+        MonsterEntity nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (MonsterEntity target : targets) {
+            double dx = target.getPosX() - player.getPosX();
+            double dy = target.getPosY() - player.getPosY();
+            double dz = target.getPosZ() - player.getPosZ();
+            double distance = dx * dx + dy * dy + dz * dz;
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearest = target;
+            }
+        }
+        if (nearest == null) {
+            tell(player, "Nenhuma criatura na direção do olhar.");
+            return -1;
+        }
+        nearest.setMotion(0.0D, 0.35D, 0.0D);
+        nearest.addPotionEffect(new EffectInstance(Effects.LEVITATION, 45, 0, true, false));
+        nearest.addPotionEffect(new EffectInstance(Effects.SLOWNESS, 80, 3, true, false));
+        tell(player, "Alvo suspenso pela habilidade de captura.");
+        return 340;
     }
 
     private static int boneMealArea(ServerPlayerEntity player) {
@@ -358,7 +493,21 @@ public final class SuitPowerHandler {
                 || "speedsterheroes:dimension_breach".equals(id)
                 || "lucraftcore:size_change".equals(id)
                 || "lucraftcore:toggle_power".equals(id)
-                || "the-fifth-world:bonemeal_area".equals(id);
+                || "the-fifth-world:bonemeal_area".equals(id)
+                || "lucraftcore:energy_blast".equals(id)
+                || "heroesexpansion:photon_blast".equals(id)
+                || "heroesexpansion:lightning_attack".equals(id)
+                || "heroesexpansion:lightning_strike".equals(id)
+                || "lucraftcore:fire_punch".equals(id)
+                || "heroesexpansion:heat_vision".equals(id)
+                || "heroesexpansion:black_hole".equals(id)
+                || "speedsterheroes:blade".equals(id)
+                || "speedsterheroes:lightning_throw".equals(id)
+                || "speedsterheroes:arm_vortex".equals(id)
+                || "lucraftcore:set_punch".equals(id)
+                || "heroesexpansion:freeze_breath".equals(id)
+                || "heroesexpansion:grab_entity".equals(id)
+                || "speedsterheroes:wall_running".equals(id);
     }
 
     private static Effect passiveEffect(String id) {
@@ -411,6 +560,20 @@ public final class SuitPowerHandler {
             case "lucraftcore:size_change": return "Força ampliada";
             case "lucraftcore:toggle_power": return "Alternar poder";
             case "the-fifth-world:bonemeal_area": return "Crescimento vegetal";
+            case "lucraftcore:energy_blast": return "Rajada de energia";
+            case "heroesexpansion:photon_blast": return "Rajada fotônica";
+            case "heroesexpansion:lightning_attack": return "Ataque elétrico";
+            case "heroesexpansion:lightning_strike": return "Descarga elétrica em área";
+            case "lucraftcore:fire_punch": return "Soco flamejante";
+            case "heroesexpansion:heat_vision": return "Visão de calor";
+            case "heroesexpansion:black_hole": return "Campo gravitacional";
+            case "speedsterheroes:blade": return "Lâmina veloz";
+            case "speedsterheroes:lightning_throw": return "Arremesso elétrico";
+            case "speedsterheroes:arm_vortex": return "Vórtice de braços";
+            case "lucraftcore:set_punch": return "Soco de impacto";
+            case "heroesexpansion:freeze_breath": return "Sopro congelante";
+            case "heroesexpansion:grab_entity": return "Captura de alvo";
+            case "speedsterheroes:wall_running": return "Corrida em paredes";
             default: return id;
         }
     }

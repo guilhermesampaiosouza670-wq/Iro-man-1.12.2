@@ -32,8 +32,10 @@ Os materiais antigos que dependiam de LucraftCore foram substituídos por itens 
 ## Controles de armadura
 - R seleciona a habilidade compatível seguinte.
 - G ativa a habilidade selecionada.
+- 30 IDs ativos de armadura foram portados para ações jogáveis: utilidades, rajadas de energia/fotônicas, visão de calor, ataques elétricos, impacto, lâmina, captura, congelamento e campo gravitacional.
+- As ações de ataque selecionam somente criaturas hostis do mundo, com alcance, dano e recarga definidos pelo próprio mod.
 - Habilidades passivas, mobilidade, visão, proteção e utilidades são aplicadas no servidor e usam cooldown quando necessário.
-- Muitos poderes legados dependem de comandos arbitrários, projéteis, IA ou sistemas exclusivos dos mods 1.12.2; eles continuam listados como não portados em vez de executar comandos antigos.
+- Comandos genéricos, loops arbitrários, trocas automáticas de itens, IA avançada e projéteis customizados dos mods antigos continuam documentados como pendentes; o mod não executa comandos arbitrários importados.
 
 ## Instalação e teste
 - Minecraft Java 1.16.5.

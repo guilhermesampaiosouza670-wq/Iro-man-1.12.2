@@ -88,9 +88,25 @@ jobs:
               "lucraftcore:toggle_power",
               "the-fifth-world:bonemeal_area"
           ]
+          offensive = [
+              "lucraftcore:energy_blast",
+              "heroesexpansion:photon_blast",
+              "heroesexpansion:lightning_attack",
+              "heroesexpansion:lightning_strike",
+              "lucraftcore:fire_punch",
+              "heroesexpansion:heat_vision",
+              "heroesexpansion:black_hole",
+              "speedsterheroes:blade",
+              "speedsterheroes:lightning_throw",
+              "speedsterheroes:arm_vortex",
+              "lucraftcore:set_punch",
+              "heroesexpansion:freeze_breath",
+              "heroesexpansion:grab_entity"
+          ]
           movement = [
               "lucraftcore:step_assist",
-              "heroesexpansion:wall_crawling"
+              "heroesexpansion:wall_crawling",
+              "speedsterheroes:wall_running"
           ]
           event_based = [
               "lucraftcore:knockback_resistance",
@@ -103,24 +119,26 @@ jobs:
               passive.append("speedsterheroes:water_running")
           coverage["implemented_passive_ability_ids"] = passive
           coverage["implemented_active_utility_ability_ids"] = active
+          coverage["implemented_active_offensive_ability_ids"] = offensive
           coverage["implemented_movement_ability_ids"] = movement
           coverage["implemented_event_ability_ids"] = event_based
-          implemented = set(passive + active + movement + event_based)
+          implemented = set(passive + active + offensive + movement + event_based)
           coverage["unmapped_ability_counts"] = [
               pair for pair in coverage.get("unmapped_ability_counts", [])
               if pair[0] not in implemented
           ]
           coverage["note"] = (
-              "INJOGAVEL REBORN now implements the listed passive, movement, "
-              "defence, detection and utility abilities. Remaining legacy commands, "
-              "offensive powers, custom projectiles, AI, portals, transformations, "
-              "HUD and custom animation systems are not executed or fully ported."
+              "INJOGAVEL REBORN implements passive, movement, defence, detection, "
+              "utility and the listed direct combat abilities. Remaining arbitrary "
+              "legacy commands, command loops, item replacement, custom projectiles, "
+              "AI, HUD and custom animation systems are not executed or fully ported."
           )
           coverage_path.write_text(json.dumps(coverage, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
           summary = json.loads(summary_path.read_text(encoding="utf-8"))
           summary["ability_ids_mapped_to_passive_effects"] = len(passive)
           summary["active_utility_ability_ids_implemented"] = len(active)
+          summary["active_offensive_ability_ids_implemented"] = len(offensive)
           summary["movement_ability_ids_implemented"] = len(movement)
           summary["event_ability_ids_implemented"] = len(event_based)
           summary["unmapped_ability_types"] = len(coverage["unmapped_ability_counts"])
