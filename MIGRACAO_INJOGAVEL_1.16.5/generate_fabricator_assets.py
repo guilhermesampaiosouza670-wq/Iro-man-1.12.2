@@ -24,8 +24,8 @@ def add_recipe(recipe_id, tier, ingredients, result, count=1):
     clean = {str(key): int(value) for key, value in ingredients.items() if int(value) > 0}
     if not clean or any(value < 1 for value in clean.values()):
         raise ValueError(f"Invalid ingredients in {recipe_id}")
-    if len(clean) > 13:
-        raise ValueError(f"Recipe {recipe_id} has more than 13 ingredient types")
+    if len(clean) > 14:
+        raise ValueError(f"Recipe {recipe_id} has more than 14 ingredient types")
     if recipe_id in recipe_ids:
         raise ValueError(f"Duplicate recipe id {recipe_id}")
     recipe_ids.add(recipe_id)
