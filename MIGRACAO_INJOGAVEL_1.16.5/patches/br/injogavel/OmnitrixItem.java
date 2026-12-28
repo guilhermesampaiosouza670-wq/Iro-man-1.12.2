@@ -2,6 +2,7 @@ package br.injogavel;
 
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemStack;
 
 /** Wearable/held Omnitrix controller. DNA transformation is handled server-side. */
 public final class OmnitrixItem extends Item {
