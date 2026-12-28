@@ -1,9 +1,7 @@
 package br.injogavel;
 
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.text.ITextComponent;
-import net.minecraft.util.text.StringTextComponent;
+import net.minecraft.item.ItemGroup;
 
 /** Wearable/held Omnitrix controller. DNA transformation is handled server-side. */
 public final class OmnitrixItem extends Item {
@@ -23,12 +21,4 @@ public final class OmnitrixItem extends Item {
         return true;
     }
 
-    @Override
-    public ITextComponent getName(ItemStack stack) {
-        switch (generation) {
-            case 1: return new StringTextComponent("Omnitrix Recalibrado");
-            case 2: return new StringTextComponent("Ultimatrix");
-            default: return new StringTextComponent("Omnitrix Protótipo");
-        }
-    }
 }
