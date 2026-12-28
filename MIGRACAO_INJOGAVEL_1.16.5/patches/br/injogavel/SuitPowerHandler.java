@@ -12,6 +12,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.potion.Effect;
 import net.minecraft.potion.EffectInstance;
@@ -299,6 +300,8 @@ public final class SuitPowerHandler {
                     tell(player, "Defesa auxiliar ativada.");
                 }
                 return 240;
+            case "the-fifth-world:change_item":
+                return changeInfinityGauntletItem(player);
             case "the-fifth-world:bonemeal_area":
                 return boneMealArea(player);
             case "lucraftcore:teleport":
@@ -374,6 +377,33 @@ public final class SuitPowerHandler {
             default:
                 return -1;
         }
+    }
+
+    /**
+     * Original Infinity Gauntlet command: convert one normal stick into one diamond.
+     * Other change_item declarations (for example the Tier III Magic superpower)
+     * remain unsupported until the superpower-level selector is ported.
+     */
+    private static int changeInfinityGauntletItem(ServerPlayerEntity player) {
+        SuitRegistry.SuitDefinition suit = equippedSuit(player);
+        if (suit == null || !"dfheroes:infinity_gauntlet".equals(suit.legacyId)) {
+            tell(player, "Esta troca de item ainda não foi portada para este conjunto.");
+            return -1;
+        }
+        for (int slot = 0; slot < player.inventory.getSizeInventory(); slot++) {
+            ItemStack source = player.inventory.getStackInSlot(slot);
+            if (source.isEmpty() || source.getItem() != Items.STICK) continue;
+            source.shrink(1);
+            if (source.isEmpty()) player.inventory.setInventorySlotContents(slot, ItemStack.EMPTY);
+            ItemStack result = new ItemStack(Items.DIAMOND, 1);
+            if (!player.inventory.addItemStackToInventory(result)) {
+                player.dropItem(result, false);
+            }
+            tell(player, "Alter Reality: graveto convertido em diamante.");
+            return 1000;
+        }
+        tell(player, "A Manopla precisa de um graveto no inventário.");
+        return -1;
     }
 
     private static int boneMealArea(ServerPlayerEntity player) {
@@ -479,6 +509,7 @@ public final class SuitPowerHandler {
                 || "speedsterheroes:dimension_breach".equals(id)
                 || "lucraftcore:size_change".equals(id)
                 || "lucraftcore:toggle_power".equals(id)
+                || "the-fifth-world:change_item".equals(id)
                 || "the-fifth-world:bonemeal_area".equals(id)
                 || "lucraftcore:energy_blast".equals(id)
                 || "heroesexpansion:photon_blast".equals(id)
@@ -545,6 +576,7 @@ public final class SuitPowerHandler {
             case "speedsterheroes:dimension_breach": return "Ruptura dimensional";
             case "lucraftcore:size_change": return "Força ampliada";
             case "lucraftcore:toggle_power": return "Alternar poder";
+            case "the-fifth-world:change_item": return "Alter Reality";
             case "the-fifth-world:bonemeal_area": return "Crescimento vegetal";
             case "lucraftcore:energy_blast": return "Escudo energético";
             case "heroesexpansion:photon_blast": return "Visão fotônica";
