@@ -284,16 +284,6 @@ public final class SuitPowerHandler {
                 return 240;
             case "the-fifth-world:bonemeal_area":
                 return boneMealArea(player);
-            case "heroesexpansion:spider_sense": {
-                List<MonsterEntity> nearby = player.world.getEntitiesWithinAABB(
-                        MonsterEntity.class, player.getBoundingBox().grow(14.0D), LivingEntity::isAlive);
-                for (MonsterEntity monster : nearby) {
-                    monster.addPotionEffect(new EffectInstance(Effects.GLOWING, 100, 0, true, false));
-                }
-                player.addPotionEffect(new EffectInstance(Effects.NIGHT_VISION, 120, 0, true, false));
-                tell(player, "Sentido-aranha: criaturas hostis próximas destacadas.");
-                return 240;
-            }
             case "lucraftcore:teleport":
                 return blink(player, 6) ? 160 : -1;
             default:
@@ -383,7 +373,7 @@ public final class SuitPowerHandler {
         return best;
     }
 
-    private static boolean xRay(ServerPlayerEntity player) {
+    private static int xRay(ServerPlayerEntity player) {
         List<MonsterEntity> nearby = player.world.getEntitiesWithinAABB(
                 MonsterEntity.class, player.getBoundingBox().grow(24.0D), LivingEntity::isAlive);
         for (MonsterEntity monster : nearby) {
