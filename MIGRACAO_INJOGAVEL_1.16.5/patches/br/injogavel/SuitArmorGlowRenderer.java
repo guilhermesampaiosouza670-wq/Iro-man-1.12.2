@@ -32,7 +32,8 @@ public final class SuitArmorGlowRenderer {
         if (stack.isEmpty() || !(stack.getItem() instanceof SuitArmorItem)) return;
         SuitArmorItem item = (SuitArmorItem) stack.getItem();
         String glowTexture = item.getGlowTexture(stack);
-        if (glowTexture == null || glowTexture.isEmpty()) return;
+        float modelScale = Math.max(0.0F, Math.min(4.0F, item.getOriginalModelScale()));
+        if (glowTexture == null || glowTexture.isEmpty() || modelScale <= 0.0001F) return;
 
         BipedModel<PlayerEntity> model = new BipedModel<>(modelSize);
         model.bipedHead.showModel = slot == EquipmentSlotType.HEAD;
@@ -50,7 +51,8 @@ public final class SuitArmorGlowRenderer {
 
         ResourceLocation texture = new ResourceLocation(glowTexture);
         event.getMatrixStack().push();
-        event.getBuffers().getBuffer(RenderType.getEyes(texture));
+        event.getMatrixStack().translate(0.0D, 1.5D * (1.0D - modelScale), 0.0D);
+        event.getMatrixStack().scale(modelScale, modelScale, modelScale);
         model.render(event.getMatrixStack(),
                 event.getBuffers().getBuffer(RenderType.getEyes(texture)),
                 0xF000F0, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
