@@ -61,7 +61,7 @@ def write_texture(path,palette,seed):
             if (x+y+seed)%17==0: c=blend(c,(255,255,255),0.36)
             if y>48: c=blend(c,dark,0.25)
             raw.extend((*c,255))
-    png=b"\\x89PNG\\r\\n\\x1a\\n"
+    png=b"\x89PNG\r\n\x1a\n"
     png+=png_chunk(b"IHDR",struct.pack("!2I5B",64,64,8,6,0,0,0))
     png+=png_chunk(b"IDAT",zlib.compress(bytes(raw),9))
     png+=png_chunk(b"IEND",b"")

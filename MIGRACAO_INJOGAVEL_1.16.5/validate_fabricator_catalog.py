@@ -144,7 +144,7 @@ for texture_name in expected_textures:
     if not texture_file.is_file():
         raise SystemExit("Missing Omnitrix texture: " + texture_name)
     data = texture_file.read_bytes()
-    if data[:8] != b"\\x89PNG\\r\\n\\x1a\\n" or int.from_bytes(data[16:20], "big") != 64 or int.from_bytes(data[20:24], "big") != 64:
+    if data[:8] != b"\x89PNG\r\n\x1a\n" or int.from_bytes(data[16:20], "big") != 64 or int.from_bytes(data[20:24], "big") != 64:
         raise SystemExit("Invalid 64x64 PNG Omnitrix texture: " + texture_name)
 if len(list(texture_dir.glob("*.png"))) != 30:
     raise SystemExit("Expected exactly 30 Omnitrix 3D form textures.")
