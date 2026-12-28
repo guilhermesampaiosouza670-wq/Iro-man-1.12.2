@@ -19,6 +19,7 @@ public final class ClientKeyBindings {
     private static KeyBinding cycleAbility;
     private static KeyBinding activateAbility;
     private static KeyBinding specialAbility;
+    private static KeyBinding openDnaScreen;
 
     private ClientKeyBindings() {}
 
@@ -31,9 +32,12 @@ public final class ClientKeyBindings {
                     InputMappings.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.injogavel");
             specialAbility = new KeyBinding("key.injogavel.special",
                     InputMappings.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.injogavel");
+            openDnaScreen = new KeyBinding("key.injogavel.dna_screen",
+                    InputMappings.Type.KEYSYM, GLFW.GLFW_KEY_O, "key.categories.injogavel");
             ClientRegistry.registerKeyBinding(cycleAbility);
             ClientRegistry.registerKeyBinding(activateAbility);
             ClientRegistry.registerKeyBinding(specialAbility);
+            ClientRegistry.registerKeyBinding(openDnaScreen);
             ScreenManager.registerFactory(FabricatorRegistry.FABRICATOR_MENU.get(), FabricatorScreen::new);
             MinecraftForge.EVENT_BUS.addListener(ClientKeyBindings::onClientTick);
         });
@@ -46,5 +50,10 @@ public final class ClientKeyBindings {
         if (cycleAbility != null && cycleAbility.isPressed()) AbilityNetwork.sendToServer(0);
         if (activateAbility != null && activateAbility.isPressed()) AbilityNetwork.sendToServer(1);
         if (specialAbility != null && specialAbility.isPressed()) AbilityNetwork.sendToServer(2);
+        if (openDnaScreen != null && openDnaScreen.isPressed() && minecraft.currentScreen == null) {
+            int main = OmnitrixRegistry.getGeneration(minecraft.player.getHeldItemMainhand().getItem());
+            int off = OmnitrixRegistry.getGeneration(minecraft.player.getHeldItemOffhand().getItem());
+            if (main >= 0 || off >= 0) minecraft.displayGuiScreen(new OmnitrixDnaScreen());
+        }
     }
 }
