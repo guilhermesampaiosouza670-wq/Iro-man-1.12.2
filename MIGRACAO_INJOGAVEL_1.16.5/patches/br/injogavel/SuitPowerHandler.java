@@ -118,11 +118,11 @@ public final class SuitPowerHandler {
         String previous = data.getString(LIFECYCLE_SUIT);
         if (current.equals(previous)) return;
 
-        Scoreboard scoreboard = player.getScoreboard();
+        Scoreboard scoreboard = player.world.getScoreboard();
         if (HACKING_COMPUTER_SUIT.equals(previous)) {
             ScoreObjective objective = scoreboard.getObjective(HACKING_OBJECTIVE);
-            if (objective != null && scoreboard.hasPlayerScore(player.getScoreboardName(), objective)) {
-                scoreboard.getOrCreatePlayerScore(player.getScoreboardName(), objective).setScore(0);
+            if (objective != null) {
+                scoreboard.getOrCreateScore(player.getScoreboardName(), objective).setScore(0);
             }
         }
         if (HACKING_COMPUTER_SUIT.equals(current)) {
@@ -131,7 +131,7 @@ public final class SuitPowerHandler {
                 objective = scoreboard.addObjective(HACKING_OBJECTIVE, ScoreCriteria.DUMMY,
                         new StringTextComponent(HACKING_OBJECTIVE), ScoreCriteria.RenderType.INTEGER);
             }
-            scoreboard.getOrCreatePlayerScore(player.getScoreboardName(), objective).setScore(0);
+            scoreboard.getOrCreateScore(player.getScoreboardName(), objective).setScore(0);
         }
         data.putString(LIFECYCLE_SUIT, current);
     }
