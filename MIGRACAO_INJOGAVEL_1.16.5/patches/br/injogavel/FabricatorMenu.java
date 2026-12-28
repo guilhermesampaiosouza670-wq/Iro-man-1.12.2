@@ -4,7 +4,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.container.Container;
-import net.minecraft.inventory.container.ContainerType;
 import net.minecraft.inventory.container.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketBuffer;
@@ -13,7 +12,6 @@ import net.minecraft.world.World;
 
 public final class FabricatorMenu extends Container {
     public static final int INPUT_SLOTS = 13;
-    private final PlayerEntity player;
     private final Inventory input = new Inventory(INPUT_SLOTS);
     private final Inventory result = new Inventory(1);
     private final BlockPos position;
@@ -26,12 +24,10 @@ public final class FabricatorMenu extends Container {
 
     public FabricatorMenu(int windowId, PlayerInventory inventory, BlockPos position, int tier) {
         super(FabricatorRegistry.FABRICATOR_MENU.get(), windowId);
-        this.player = inventory.player;
         this.position = position;
         this.tier = Math.max(1, Math.min(5, tier));
 
         for (int i = 0; i < INPUT_SLOTS; i++) {
-            final int slotIndex = i;
             int x = 8 + (i % 4) * 18;
             int y = 18 + (i / 4) * 18;
             addSlot(new Slot(input, i, x, y) {
@@ -45,13 +41,13 @@ public final class FabricatorMenu extends Container {
 
         addSlot(new Slot(result, 0, 190, 54) {
             @Override
-            public boolean mayPlace(ItemStack stack) {
+            public boolean isItemValid(ItemStack stack) {
                 return false;
             }
 
             @Override
-            public boolean mayPickup(PlayerEntity playerIn) {
-                return !getItem().isEmpty()
+            public boolean canTakeStack(PlayerEntity playerIn) {
+                return !getStack().isEmpty()
                         && FabricatorRecipeCatalog.find(input, FabricatorMenu.this.tier) != null;
             }
 
@@ -92,50 +88,56 @@ public final class FabricatorMenu extends Container {
     }
 
     @Override
-    public ItemStack quickMoveStack(PlayerEntity playerIn, int index) {
-        if (index < 0 || index >= slots.size()) return ItemStack.EMPTY;
-        Slot slot = slots.get(index);
-        if (slot == null || !slot.hasItem()) return ItemStack.EMPTY;
-        ItemStack original = slot.getItem().copy();
+    public ItemStack transferStackInSlot(PlayerEntity playerIn, int index) {
+        if (index < 0 || index >= inventorySlots.size()) return ItemStack.EMPTY;
+        Slot slot = inventorySlots.get(index);
+        if (slot == null || !slot.getHasStack()) return ItemStack.EMPTY;
+        ItemStack original = slot.getStack().copy();
+        boolean resultTaken = index == INPUT_SLOTS;
 
-        if (index == INPUT_SLOTS) {
-            ItemStack output = slot.getItem().copy();
-            if (!moveItemStackTo(slot.getItem(), INPUT_SLOTS + 1, slots.size(), true)) {
+        if (resultTaken) {
+            if (!mergeItemStack(slot.getStack(), INPUT_SLOTS + 1, inventorySlots.size(), true)) {
                 return ItemStack.EMPTY;
             }
-            slot.onTake(playerIn, output);
         } else if (index < INPUT_SLOTS) {
-            if (!moveItemStackTo(slot.getItem(), INPUT_SLOTS + 1, slots.size(), true)) {
+            if (!mergeItemStack(slot.getStack(), INPUT_SLOTS + 1, inventorySlots.size(), true)) {
                 return ItemStack.EMPTY;
             }
         } else {
-            if (!moveItemStackTo(slot.getItem(), 0, INPUT_SLOTS, false)) {
+            if (!mergeItemStack(slot.getStack(), 0, INPUT_SLOTS, false)) {
                 return ItemStack.EMPTY;
             }
         }
 
-        if (slot.getItem().isEmpty()) slot.set(ItemStack.EMPTY);
-        else slot.setChanged();
-        if (slot.getItem().getCount() == original.getCount()) return ItemStack.EMPTY;
-        slot.onTake(playerIn, original);
+        if (slot.getStack().isEmpty()) slot.putStack(ItemStack.EMPTY);
+        else slot.onSlotChanged();
+        if (slot.getStack().getCount() == original.getCount()) return ItemStack.EMPTY;
+
+        if (resultTaken) {
+            slot.onTake(playerIn, original);
+        }
         refreshOutput();
         return original;
     }
 
     @Override
-    public boolean stillValid(PlayerEntity playerIn) {
+    public boolean canInteractWith(PlayerEntity playerIn) {
         World world = playerIn.world;
-        if (!world.isBlockPresent(position)) return false;
+        if (!world.isBlockLoaded(position)) return false;
         if (world.getBlockState(position).getBlock() != FabricatorRegistry.blockForTier(tier)) return false;
-        return playerIn.distanceToSqr(position.getX() + 0.5D,
+        return playerIn.getDistanceSq(position.getX() + 0.5D,
                 position.getY() + 0.5D, position.getZ() + 0.5D) <= 64.0D;
     }
 
     @Override
-    public void removed(PlayerEntity playerIn) {
-        super.removed(playerIn);
+    public void onContainerClosed(PlayerEntity playerIn) {
+        super.onContainerClosed(playerIn);
         if (!playerIn.world.isRemote) {
             clearContainer(playerIn, playerIn.world, input);
         }
+    }
+
+    public int getTier() {
+        return tier;
     }
 }
