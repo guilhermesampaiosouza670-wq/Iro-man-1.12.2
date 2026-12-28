@@ -173,6 +173,7 @@ public final class OmnitrixHandler {
 
     private static boolean hasFlight(String id) {
         switch (id) {
+            case "ectonurite":
             case "lepidopterran":
             case "necrofriggian":
             case "aerophibian":
