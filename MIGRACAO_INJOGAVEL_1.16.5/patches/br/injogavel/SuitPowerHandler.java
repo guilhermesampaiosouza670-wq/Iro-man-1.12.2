@@ -39,6 +39,7 @@ public final class SuitPowerHandler {
     public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || event.player.world.isRemote) return;
         PlayerEntity player = event.player;
+        OmnitrixHandler.tick((ServerPlayerEntity) player);
         Map<SuitRegistry.SuitDefinition, Integer> equipped = equippedSuits(player);
         Map<Effect, Integer> activeEffects = new HashMap<>();
         boolean flightAvailable = false;
@@ -104,6 +105,7 @@ public final class SuitPowerHandler {
     }
 
     public static void cycleAbility(ServerPlayerEntity player) {
+        if (OmnitrixHandler.isHoldingController(player)) { OmnitrixHandler.cycleForm(player); return; }
         SuitRegistry.SuitDefinition suit = equippedSuit(player);
         if (suit == null) {
             tell(player, "Vista um conjunto completo para selecionar habilidades.");
@@ -127,6 +129,7 @@ public final class SuitPowerHandler {
     }
 
     public static void activateAbility(ServerPlayerEntity player) {
+        if (OmnitrixHandler.isHoldingController(player)) { OmnitrixHandler.activateOrRevert(player); return; }
         SuitRegistry.SuitDefinition suit = equippedSuit(player);
         if (suit == null) {
             tell(player, "Vista um conjunto completo antes de ativar uma habilidade.");
