@@ -11,6 +11,7 @@ public final class InjogavelMod {
     public InjogavelMod() {
         SuitRegistry.register(FMLJavaModLoadingContext.get().getModEventBus());
         OmnitrixRegistry.register(FMLJavaModLoadingContext.get().getModEventBus());
+        FabricatorRegistry.register(FMLJavaModLoadingContext.get().getModEventBus());
         AbilityNetwork.register();
         MinecraftForge.EVENT_BUS.register(SuitPowerHandler.class);
     }
