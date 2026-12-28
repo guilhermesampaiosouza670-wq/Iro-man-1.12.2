@@ -1,6 +1,7 @@
 package br.injogavel;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.ScreenManager;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.client.util.InputMappings;
 import net.minecraftforge.api.distmarker.Dist;
@@ -29,6 +30,7 @@ public final class ClientKeyBindings {
                     InputMappings.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.injogavel");
             ClientRegistry.registerKeyBinding(cycleAbility);
             ClientRegistry.registerKeyBinding(activateAbility);
+            ScreenManager.registerFactory(FabricatorRegistry.FABRICATOR_MENU.get(), FabricatorScreen::new);
             MinecraftForge.EVENT_BUS.addListener(ClientKeyBindings::onClientTick);
         });
     }
