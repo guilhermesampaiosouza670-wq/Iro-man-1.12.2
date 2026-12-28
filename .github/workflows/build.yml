@@ -236,6 +236,11 @@ jobs:
               path.write_text(json.dumps(current, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
 
+      - name: Audit original Omnitrix alien catalog coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 MIGRACAO_INJOGAVEL_1.16.5/audit_omnitrix_catalog.py "$PROJECT_DIR"
       - name: Generate Fabricator tiers, recipes and pixel-art assets
         shell: bash
         run: |
