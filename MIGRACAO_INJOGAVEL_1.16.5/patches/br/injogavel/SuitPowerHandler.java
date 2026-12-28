@@ -21,6 +21,8 @@ import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.util.text.StringTextComponent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
+import net.minecraftforge.event.entity.living.PotionEvent.PotionApplicableEvent;
+import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 
 /** Server-authoritative suit passives and active mobility/defence utilities. */
@@ -29,6 +31,7 @@ public final class SuitPowerHandler {
     private static final String ACTIVE_INDEX = "injogavel_active_index";
     private static final String FLIGHT_ACTIVE = "injogavel_flight_active";
     private static final String COOLDOWNS = "injogavel_cooldowns";
+    private static final String STEP_ASSIST = "injogavel_step_assist";
 
     private SuitPowerHandler() {}
 
@@ -39,6 +42,8 @@ public final class SuitPowerHandler {
         Map<SuitRegistry.SuitDefinition, Integer> equipped = equippedSuits(player);
         Map<Effect, Integer> activeEffects = new HashMap<>();
         boolean flightAvailable = false;
+        boolean stepAssist = false;
+        boolean wallClimb = false;
 
         for (Map.Entry<SuitRegistry.SuitDefinition, Integer> entry : equipped.entrySet()) {
             SuitRegistry.SuitDefinition suit = entry.getKey();
@@ -50,16 +55,42 @@ public final class SuitPowerHandler {
                     activeEffects.put(effect, Math.max(activeEffects.getOrDefault(effect, 0), amp));
                 }
                 if ("lucraftcore:flight".equals(power.id)) flightAvailable = true;
+                if ("lucraftcore:step_assist".equals(power.id)) stepAssist = true;
+                if ("heroesexpansion:wall_crawling".equals(power.id)
+                        || "speedsterheroes:wall_running".equals(power.id)) wallClimb = true;
             }
         }
         for (Map.Entry<Effect, Integer> effect : activeEffects.entrySet()) {
             player.addPotionEffect(new EffectInstance(effect.getKey(), 60, effect.getValue(), true, false));
         }
+        if (stepAssist) {
+            player.stepHeight = 1.0F;
+            player.getPersistentData().putBoolean(STEP_ASSIST, true);
+        } else if (player.getPersistentData().getBoolean(STEP_ASSIST)) {
+            player.stepHeight = 0.6F;
+            player.getPersistentData().remove(STEP_ASSIST);
+        }
+        if (wallClimb && player.isSneaking() && player.collidedHorizontally && !player.isOnGround()) {
+            Vector3d motion = player.getMotion();
+            player.setMotion(motion.x, Math.max(motion.y, 0.16D), motion.z);
+            player.fallDistance = 0.0F;
+        }
+
         if (!flightAvailable && player.getPersistentData().getBoolean(FLIGHT_ACTIVE)) {
             ServerPlayerEntity serverPlayer = (ServerPlayerEntity) player;
             setFlight(serverPlayer, false);
             player.getPersistentData().putBoolean(FLIGHT_ACTIVE, false);
             tell(serverPlayer, "Propulsores desligados: vista uma armadura compatível.");
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPotionApplicable(PotionApplicableEvent event) {
+        if (!(event.getEntityLiving() instanceof PlayerEntity)) return;
+        PlayerEntity player = (PlayerEntity) event.getEntityLiving();
+        if (!player.world.isRemote && hasPower(player, "the-fifth-world:potion_immunity")
+                && !event.getPotionEffect().getEffect().isBeneficial()) {
+            event.setResult(Event.Result.DENY);
         }
     }
 
@@ -261,8 +292,7 @@ public final class SuitPowerHandler {
             case "lucraftcore:fire_resistance": return Effects.FIRE_RESISTANCE;
             case "lucraftcore:sprint":
             case "speedsterheroes:super_speed": return Effects.SPEED;
-            case "lucraftcore:jump_boost":
-            case "lucraftcore:step_assist": return Effects.JUMP_BOOST;
+            case "lucraftcore:jump_boost": return Effects.JUMP_BOOST;
             case "lucraftcore:fall_resistance":
             case "lucraftcore:slowfall":
             case "heroesexpansion:web_wings": return Effects.SLOW_FALLING;
