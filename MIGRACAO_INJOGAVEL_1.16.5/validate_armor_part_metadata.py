@@ -21,14 +21,16 @@ def main(project):
         raise SystemExit("Original armor metadata file is missing.")
     data = json.loads(metadata_path.read_text(encoding="utf-8"))
     parts = data.get("parts", {})
+    # Compact array schema consumed by SuitPartMetadata:
+    # [openable, glow, openTexture, glowTexture, glowOpenTexture, modelScale]
     counts = {
         "parts": len(parts),
-        "openable": sum(bool(p.get("openable")) for p in parts.values()),
-        "glow": sum(bool(p.get("glow")) for p in parts.values()),
-        "explicit_scale": sum(p.get("armor_model_scale") is not None for p in parts.values()),
-        "open_textures": sum(bool(p.get("open_texture")) for p in parts.values()),
-        "glow_textures": sum(bool(p.get("glow_texture")) for p in parts.values()),
-        "glow_open_textures": sum(bool(p.get("glow_open_texture")) for p in parts.values()),
+        "openable": sum(bool(p[0]) for p in parts.values()),
+        "glow": sum(bool(p[1]) for p in parts.values()),
+        "explicit_scale": sum(len(p) > 5 and p[5] is not None for p in parts.values()),
+        "open_textures": sum(len(p) > 2 and bool(p[2]) for p in parts.values()),
+        "glow_textures": sum(len(p) > 3 and bool(p[3]) for p in parts.values()),
+        "glow_open_textures": sum(len(p) > 4 and bool(p[4]) for p in parts.values()),
     }
     for key, expected in EXPECTED.items():
         if counts[key] != expected:
@@ -39,11 +41,13 @@ def main(project):
     for legacy_id, part in parts.items():
         if "|" not in legacy_id:
             raise SystemExit("Invalid suit/part key: " + legacy_id)
-        scale = part.get("armor_model_scale")
+        if len(part) != 6:
+            raise SystemExit("Invalid armor metadata tuple for " + legacy_id)
+        scale = part[5]
         if scale is not None and (float(scale) < 0.0 or float(scale) > 4.0):
             raise SystemExit("Out-of-range model scale for " + legacy_id)
-        for field in ("normal_texture", "open_texture", "glow_texture", "glow_open_texture"):
-            ref = part.get(field)
+        for index in (2, 3, 4):
+            ref = part[index]
             if ref:
                 texture_refs.add(ref)
 
