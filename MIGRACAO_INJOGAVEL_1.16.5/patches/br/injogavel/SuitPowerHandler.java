@@ -89,7 +89,7 @@ public final class SuitPowerHandler {
         if (!(event.getEntityLiving() instanceof PlayerEntity)) return;
         PlayerEntity player = (PlayerEntity) event.getEntityLiving();
         if (!player.world.isRemote && hasPower(player, "the-fifth-world:potion_immunity")
-                && !event.getPotionEffect().getEffect().isBeneficial()) {
+                && !event.getPotionEffect().getPotion().isBeneficial()) {
             event.setResult(Event.Result.DENY);
         }
     }
