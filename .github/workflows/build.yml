@@ -186,6 +186,27 @@ jobs:
           - Omnitrix completo, bancada Tier I–V, HUD, animações e parte dos poderes antigos: pendentes.
           EOF
 
+      - name: Apply Omnitrix item models and translations
+        shell: bash
+        run: |
+          set -euo pipefail
+          RESOURCE_DIR="MIGRACAO_INJOGAVEL_1.16.5/resources/assets/injogavel"
+          MODEL_DIR="$PROJECT_DIR/src/main/resources/assets/injogavel/models/item"
+          LANG_DIR="$PROJECT_DIR/src/main/resources/assets/injogavel/lang"
+          mkdir -p "$MODEL_DIR" "$LANG_DIR"
+          cp -R "$RESOURCE_DIR/models/item/." "$MODEL_DIR/"
+          python3 - "$RESOURCE_DIR/lang" "$LANG_DIR" <<'PY'
+          import json, pathlib, sys
+          source = pathlib.Path(sys.argv[1])
+          target = pathlib.Path(sys.argv[2])
+          for locale in ("pt_br", "en_us"):
+              patch = json.loads((source / (locale + ".json")).read_text(encoding="utf-8"))
+              path = target / (locale + ".json")
+              current = json.loads(path.read_text(encoding="utf-8"))
+              current.update(patch)
+              path.write_text(json.dumps(current, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+
       - name: Validate imported armor data and textures
         run: python3 "$PROJECT_DIR/tools/validate_migration.py"
 
