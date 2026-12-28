@@ -15,6 +15,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.CompoundNBT;
 import net.minecraft.potion.Effect;
 import net.minecraft.potion.EffectInstance;
+import net.minecraft.scoreboard.ScoreCriteria;
+import net.minecraft.scoreboard.ScoreObjective;
+import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.potion.Effects;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.text.StringTextComponent;
@@ -44,6 +47,7 @@ public final class SuitPowerHandler {
         OmnitrixEffectRestoreHandler.afterTick((ServerPlayerEntity) player);
         OmnitrixHudSyncHandler.tick((ServerPlayerEntity) player);
         Map<SuitRegistry.SuitDefinition, Integer> equipped = equippedSuits(player);
+        updateSuitLifecycleAbilities(player, equipped);
         Map<Effect, Integer> activeEffects = new HashMap<>();
         boolean flightAvailable = false;
         boolean stepAssist = false;
@@ -86,6 +90,49 @@ public final class SuitPowerHandler {
             player.getPersistentData().putBoolean(FLIGHT_ACTIVE, false);
             tell(serverPlayer, "Propulsores desligados: vista uma armadura compatível.");
         }
+    }
+
+    private static final String LIFECYCLE_SUIT = "injogavel_lifecycle_suit";
+    private static final String HACKING_COMPUTER_SUIT = "ben_ten:hacking_computer";
+    private static final String HACKING_OBJECTIVE = "Hack";
+
+    /**
+     * Native Java port of the supplied Hacking Computer's two lifecycle commands:
+     * create the Hack dummy objective and initialize the wearer to zero on gain;
+     * reset only that wearer's score on loss, rather than deleting a shared server objective.
+     */
+    private static void updateSuitLifecycleAbilities(PlayerEntity player,
+            Map<SuitRegistry.SuitDefinition, Integer> equipped) {
+        String current = "";
+        for (Map.Entry<SuitRegistry.SuitDefinition, Integer> entry : equipped.entrySet()) {
+            SuitRegistry.SuitDefinition suit = entry.getKey();
+            if (entry.getValue() >= suit.requiredParts
+                    && HACKING_COMPUTER_SUIT.equals(suit.legacyId)) {
+                current = HACKING_COMPUTER_SUIT;
+                break;
+            }
+        }
+
+        CompoundNBT data = player.getPersistentData();
+        String previous = data.getString(LIFECYCLE_SUIT);
+        if (current.equals(previous)) return;
+
+        Scoreboard scoreboard = player.getScoreboard();
+        if (HACKING_COMPUTER_SUIT.equals(previous)) {
+            ScoreObjective objective = scoreboard.getObjective(HACKING_OBJECTIVE);
+            if (objective != null && scoreboard.hasPlayerScore(player.getScoreboardName(), objective)) {
+                scoreboard.getOrCreatePlayerScore(player.getScoreboardName(), objective).setScore(0);
+            }
+        }
+        if (HACKING_COMPUTER_SUIT.equals(current)) {
+            ScoreObjective objective = scoreboard.getObjective(HACKING_OBJECTIVE);
+            if (objective == null) {
+                objective = scoreboard.addObjective(HACKING_OBJECTIVE, ScoreCriteria.DUMMY,
+                        new StringTextComponent(HACKING_OBJECTIVE), ScoreCriteria.RenderType.INTEGER);
+            }
+            scoreboard.getOrCreatePlayerScore(player.getScoreboardName(), objective).setScore(0);
+        }
+        data.putString(LIFECYCLE_SUIT, current);
     }
 
     @SubscribeEvent
