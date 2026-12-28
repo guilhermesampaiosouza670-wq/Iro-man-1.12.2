@@ -18,7 +18,17 @@ def main():
     root = pathlib.Path(sys.argv[1])
     target = root / "src/main/resources/assets/injogavel/models/item"
     target.mkdir(parents=True, exist_ok=True)
-    payload = zlib.decompress(base64.b64decode(PAYLOAD))
+    compressed = base64.b64decode(PAYLOAD)
+    try:
+        payload = zlib.decompress(compressed)
+    except zlib.error:
+        # The embedded transfer can lose the outer Adler-32 trailer while the
+        # DEFLATE stream remains intact. Verify the exact uncompressed checksum.
+        payload = zlib.decompress(compressed[2:-4], -zlib.MAX_WBITS)
+        expected = "63b3b368b5c9c42b917883fdf546343d6102db7dcab11e0936452f8c14a3d0f1"
+        import hashlib
+        if hashlib.sha256(payload).hexdigest() != expected:
+            raise SystemExit("Embedded Omnitrix model payload checksum mismatch.")
     count = 0
     for record in payload.split(b"\n"):
         name, separator, data = record.partition(b"\0")
