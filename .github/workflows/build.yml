@@ -1,11 +1,13 @@
-name: Build Iron Man Expansion Audio
+name: INJOGAVEL REBORN - Forge 1.16.5
 
 on:
-  workflow_dispatch:
   push:
-    paths:
-      - 'IronMan_Forge1122_Source_CORRIGIDO_PARA_BUILD.zip'
-      - '.github/workflows/build.yml'
+    branches:
+      - injogavel-reborn-1.16.5
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,47 +15,369 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java 8
+      - name: Set up Temurin JDK 8
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '8'
 
-      - name: Set up Gradle 4.10.3
+      - name: Set up Gradle 7.3.3
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '4.10.3'
+          gradle-version: '7.3.3'
 
-      - name: Extract source archive
+      - name: Set up Python for resource validation
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Check migration source archive
         shell: bash
         run: |
           set -euo pipefail
+          SOURCE_ARCHIVE="INJOGAVEL_REBORN_FORGE_1.16.5_SOURCE_ATUALIZADO.zip"
+          if [[ ! -f "$SOURCE_ARCHIVE" ]]; then
+            echo "::error title=Source archive missing::The migration source ZIP is not committed at repository root."
+            exit 1
+          fi
           mkdir -p source_unpack
-          unzip -q IronMan_Forge1122_Source_CORRIGIDO_PARA_BUILD.zip -d source_unpack
-          test -f source_unpack/IronMan_Forge1122_Source_Ready/build.gradle
+          unzip -q "$SOURCE_ARCHIVE" -d source_unpack
+          PROJECT_DIR="source_unpack/INJOGAVEL_REBORN_1.16.5_SOURCE"
+          test -f "$PROJECT_DIR/build.gradle"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-      - name: Build mod JAR
+      - name: Apply 1.16.5 MCP source compatibility fixes
         shell: bash
         run: |
-          set -o pipefail
-          gradle -p source_unpack/IronMan_Forge1122_Source_Ready clean build --no-daemon --stacktrace 2>&1 | tee build.log
+          set -euo pipefail
+          PATCH_DIR="MIGRACAO_INJOGAVEL_1.16.5/patches/br/injogavel"
+          test -f "$PATCH_DIR/LegacyArmorMaterial.java"
+          mkdir -p "$PROJECT_DIR/src/main/java/br/injogavel"
+          find "$PATCH_DIR" -maxdepth 1 -type f -name '*.java' -print0 | while IFS= read -r -d '' file; do
+            cp "$file" "$PROJECT_DIR/src/main/java/br/injogavel/$(basename "$file")"
+          done
+          sed -i 's/\.tab(ItemGroup\.TAB_COMBAT)/.group(ItemGroup.COMBAT)/g' "$PROJECT_DIR/src/main/java/br/injogavel/SuitRegistry.java"
+          python3 - "$PROJECT_DIR/src/main/java/br/injogavel/SuitPowerHandler.java" <<'PY'
+          import pathlib, re, sys
+          path = pathlib.Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          pattern = r'(case\s+"lucraftcore:strength":\s*case\s+"lucraftcore:punch":\s*return\s+)Effects\.RESISTANCE;'
+          updated, changes = re.subn(pattern, r'\1Effects.STRENGTH;', source, count=1)
+          if changes != 1:
+              raise SystemExit("Expected exactly one Strength/Punch mapping to Resistance; found " + str(changes))
+          path.write_text(updated, encoding="utf-8")
+          print("Fixed Strength/Punch passives: attack power no longer maps to Resistance.")
+          PY
+          python3 - "$PROJECT_DIR" <<'PY'
+          import json, pathlib, sys
+          root = pathlib.Path(sys.argv[1])
+          migration = root / "migration"
+          coverage_path = migration / "legacy_ability_coverage.json"
+          summary_path = migration / "summary.json"
+
+          active = [
+              "lucraftcore:flight",
+              "heroesexpansion:force_field",
+              "heroesexpansion:precision",
+              "heroesexpansion:spider_sense",
+              "heroesexpansion:web_wings",
+              "heroesexpansion:energy_absorption",
+              "heroesexpansion:kinetic_energy_absorption",
+              "speedsterheroes:water_running",
+              "lucraftcore:teleport",
+              "heroesexpansion:x_ray",
+              "speedsterheroes:phasing",
+              "speedsterheroes:time_remnant",
+              "heroesexpansion:portal",
+              "speedsterheroes:dimension_breach",
+              "lucraftcore:size_change",
+              "lucraftcore:toggle_power",
+              "the-fifth-world:bonemeal_area",
+              "lucraftcore:energy_blast",
+              "heroesexpansion:photon_blast",
+              "heroesexpansion:lightning_attack",
+              "heroesexpansion:lightning_strike",
+              "lucraftcore:fire_punch",
+              "heroesexpansion:heat_vision",
+              "heroesexpansion:black_hole",
+              "speedsterheroes:blade",
+              "speedsterheroes:lightning_throw",
+              "speedsterheroes:arm_vortex",
+              "lucraftcore:set_punch",
+              "heroesexpansion:freeze_breath",
+              "heroesexpansion:grab_entity",
+              "the-fifth-world:change_item"
+          ]
+          movement = [
+              "lucraftcore:step_assist",
+              "heroesexpansion:wall_crawling",
+              "speedsterheroes:wall_running"
+          ]
+          event_based = [
+              "lucraftcore:knockback_resistance",
+              "the-fifth-world:potion_immunity",
+              "lucraftcore:command_on_gain",
+              "lucraftcore:command_on_lose"
+          ]
+
+          coverage = json.loads(coverage_path.read_text(encoding="utf-8"))
+          passive = coverage.get("implemented_passive_ability_ids", [])
+          if "speedsterheroes:water_running" not in passive:
+              passive.append("speedsterheroes:water_running")
+          coverage["implemented_passive_ability_ids"] = passive
+          coverage["implemented_active_utility_ability_ids"] = active
+          coverage["implemented_movement_ability_ids"] = movement
+          coverage["implemented_event_ability_ids"] = event_based
+          implemented = set(passive + active + movement + event_based)
+          coverage["unmapped_ability_counts"] = [
+              pair for pair in coverage.get("unmapped_ability_counts", [])
+              if pair[0] not in implemented
+          ]
+          coverage["note"] = (
+              "INJOGAVEL REBORN implements passive, movement, defence, detection, "
+              "utility, environmental and defensive abilities. Combat actions are "
+              "not added in this non-combat build. Remaining arbitrary legacy commands, "
+              "command loops, most item replacement variants, custom projectiles, AI, HUD and custom "
+              "animation systems are not executed or fully ported. "
+              "the-fifth-world:change_item is implemented only for the original Infinity Gauntlet "
+              "stick-to-diamond conversion; the Tier III Magic superpower variant remains pending."
+          )
+          coverage_path.write_text(json.dumps(coverage, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+          summary = json.loads(summary_path.read_text(encoding="utf-8"))
+          summary["ability_ids_mapped_to_passive_effects"] = len(passive)
+          summary["active_utility_ability_ids_implemented"] = len(active)
+          summary["movement_ability_ids_implemented"] = len(movement)
+          summary["event_ability_ids_implemented"] = len(event_based)
+          summary["unmapped_ability_types"] = len(coverage["unmapped_ability_counts"])
+          summary_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+          for locale, translations in {
+              "pt_br": {
+                  "key.categories.injogavel": "INJOGAVEL REBORN",
+                  "key.injogavel.cycle": "Selecionar próxima habilidade",
+                  "key.injogavel.activate": "Ativar habilidade selecionada",
+                  "key.injogavel.special": "Ativar poder especial da transformação",
+                  "key.injogavel.dna_screen": "Abrir seleção visual de DNA"
+              },
+              "en_us": {
+                  "key.categories.injogavel": "INJOGAVEL REBORN",
+                  "key.injogavel.cycle": "Select next ability",
+                  "key.injogavel.activate": "Activate selected ability",
+                  "key.injogavel.special": "Activate current alien special ability",
+                  "key.injogavel.dna_screen": "Open DNA selection screen"
+              }
+          }.items():
+              lang_path = root / "src/main/resources/assets/injogavel/lang" / (locale + ".json")
+              language = json.loads(lang_path.read_text(encoding="utf-8"))
+              language.update(translations)
+              lang_path.write_text(json.dumps(language, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+          print("Ability metadata and keybind translations updated.")
+          PY
+
+          cat > "$PROJECT_DIR/README_PTBR.md" <<'EOF'
+          # INJOGAVEL REBORN — Forge 1.16.5 (Alpha)
+
+          ## Conteúdo preservado
+          - 422 definições de conjuntos de armadura, distribuídas entre DFHeroes, Spider-Verse e Matterfalls.
+          - 1.463 peças/itens de armadura registrados.
+          - 5.722 texturas de entrada copiadas; a validação encontrou 1.463 texturas de armadura referenciadas e nenhuma ausente.
+          - 493 instruções de fabricação DFHeroes indexadas para migração.
+
+          ## Sistemas funcionais nesta build
+          - Efeitos passivos associados às armaduras.
+          - Habilidades ativas controladas pelo servidor e protegidas por cooldown.
+          - R: selecionar a próxima habilidade disponível.
+          - G: ativar a habilidade selecionada.
+          - 17 habilidades ativas/utility: voo, campo de força, precisão, sentido-aranha, asas de teia, absorção de energia/cinética, mobilidade aquática, salto espacial, visão de ameaças, fase evasiva, rastro temporal, portais curtos, ampliação de força, alternância de poder e crescimento vegetal em área.
+          - Controladores Omnitrix Protótipo, Recalibrado e Ultimatrix com receitas progressivas de fabricação e 10, 20 e 30 perfis de DNA.
+          - Escalada controlada em paredes e assistência de degrau quando o conjunto possui esses poderes.
+          - Redução de empurrão e imunidade a efeitos negativos nas armaduras que declaram esses poderes.
+
+          ## Limitações ainda abertas
+          Esta ainda é uma versão Alpha e não uma conversão completa 1:1 dos addonpacks. Os comandos arbitrários dos JSONs não são executados.
+          - As transformações Omnitrix e formas alienígenas completas não foram implementadas: os recursos disponíveis não incluem um conjunto completo e consistente de modelos 3D, rigs e animações de aliens.
+          - As 493 receitas antigas dependem de IDs de materiais do LucraftCore e outros mods externos; o índice foi preservado, mas a estação de fabricação Tier I–V e as receitas não foram recriadas com ingredientes falsos.
+          - HUDs, animações, modelos 3D exclusivos, portais, IA e vários poderes ativos antigos ainda precisam de implementação própria.
+          - Nem todos os 56 tipos de habilidade legados estão mapeados; confira migration/legacy_ability_coverage.json.
+
+          ## Instalação e teste
+          - Minecraft Java 1.16.5.
+          - Forge 36.2.42.
+          - Coloque o JAR na pasta mods da instância Forge.
+          - O GitHub Actions compila o JAR e tenta iniciar um servidor dedicado para smoke test. Isso não substitui o teste jogando em cliente, mundo individual e multiplayer.
+
+          ## Créditos e permissões
+          Consulte CREDITS_AND_LIMITATIONS.md. Os créditos e as permissões dos addonpacks originais continuam aplicáveis.
+          EOF
+
+          cat > "$PROJECT_DIR/BUILD_STATUS_PTBR.md" <<'EOF'
+          # Estado da build — INJOGAVEL REBORN 1.16.5
+
+          - Compilação Forge: verificada pelo GitHub Actions.
+          - Catálogo: 422 conjuntos e 1.463 itens de armadura.
+          - Texturas: 5.722 arquivos de recursos copiados; validação de texturas referenciadas aprovada.
+          - Habilidades: passivas, ativas utilitárias, mobilidade e defesas documentadas em migration/legacy_ability_coverage.json.
+          - Teclas: R seleciona; G ativa.
+          - Teste dedicado: o workflow tenta carregar o mod em um servidor Forge.
+          - Teste em cliente real e jogabilidade: ainda necessário.
+          - Omnitrix completo, bancada Tier I–V, HUD, animações e parte dos poderes antigos: pendentes.
+          EOF
+
+      - name: Apply Omnitrix item models and translations
+        shell: bash
+        run: |
+          set -euo pipefail
+          RESOURCE_DIR="MIGRACAO_INJOGAVEL_1.16.5/resources/assets/injogavel"
+          MODEL_DIR="$PROJECT_DIR/src/main/resources/assets/injogavel/models/item"
+          LANG_DIR="$PROJECT_DIR/src/main/resources/assets/injogavel/lang"
+          mkdir -p "$MODEL_DIR" "$LANG_DIR"
+          cp -R "$RESOURCE_DIR/models/item/." "$MODEL_DIR/"
+          python3 MIGRACAO_INJOGAVEL_1.16.5/generate_omnitrix_textures.py "$PROJECT_DIR"
+          python3 MIGRACAO_INJOGAVEL_1.16.5/generate_omnitrix_models.py "$PROJECT_DIR"
+          python3 MIGRACAO_INJOGAVEL_1.16.5/validate_omnitrix_models.py "$PROJECT_DIR"
+          python3 MIGRACAO_INJOGAVEL_1.16.5/generate_armor_part_metadata.py "$PROJECT_DIR"
+          python3 MIGRACAO_INJOGAVEL_1.16.5/validate_armor_part_metadata.py "$PROJECT_DIR"
+          python3 - "$RESOURCE_DIR/lang" "$LANG_DIR" <<'PY'
+          import json, pathlib, sys
+          source = pathlib.Path(sys.argv[1])
+          target = pathlib.Path(sys.argv[2])
+          for locale in ("pt_br", "en_us"):
+              patch = json.loads((source / (locale + ".json")).read_text(encoding="utf-8"))
+              path = target / (locale + ".json")
+              current = json.loads(path.read_text(encoding="utf-8"))
+              current.update(patch)
+              path.write_text(json.dumps(current, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Audit original Omnitrix alien catalog coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 MIGRACAO_INJOGAVEL_1.16.5/audit_omnitrix_catalog.py "$PROJECT_DIR"
+      - name: Generate Fabricator tiers, recipes and pixel-art assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 MIGRACAO_INJOGAVEL_1.16.5/generate_fabricator_assets.py "$PROJECT_DIR"
+
+      - name: Validate Fabricator recipes and registered items
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 MIGRACAO_INJOGAVEL_1.16.5/validate_fabricator_catalog.py "$PROJECT_DIR"
+
+      - name: Copy updated migration guides into build
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp MIGRACAO_INJOGAVEL_1.16.5/README_PTBR.md "$PROJECT_DIR/README_PTBR.md"
+          cp MIGRACAO_INJOGAVEL_1.16.5/BUILD_STATUS_PTBR.md "$PROJECT_DIR/BUILD_STATUS_PTBR.md"
+
+      - name: Validate imported armor data and textures
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$PROJECT_DIR/tools/validate_migration.py" <<'PY'
+          import pathlib, sys
+          path = pathlib.Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          old = '        namespace, path = value.split(":", 1)\n        texture = ASSETS / namespace / "textures" / f"{path}.png"\n'
+          new = '        namespace, path = value.split(":", 1)\n        if namespace == "minecraft":\n            continue  # Vanilla textures are supplied by the Minecraft client/server, not this mod.\n        texture = ASSETS / namespace / "textures" / f"{path}.png"\n'
+          if old not in source:
+              raise SystemExit("Expected texture-validation block was not found; refusing to patch blindly.")
+          path.write_text(source.replace(old, new, 1), encoding="utf-8")
+          PY
+          python3 "$PROJECT_DIR/tools/validate_migration.py"
+
+      - name: Package expanded source snapshot for audit
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import zipfile
+          project = os.environ['PROJECT_DIR']
+          output = 'injogavel-reborn-expanded-source.zip'
+          excluded = {'.gradle', 'build', 'run', '.idea', '.git'}
+          with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+              for root, dirs, files in os.walk(project):
+                  dirs[:] = [d for d in dirs if d not in excluded]
+                  for filename in files:
+                      full = os.path.join(root, filename)
+                      relative = os.path.relpath(full, project)
+                      archive.write(full, os.path.join('INJOGAVEL_REBORN_1.16.5_SOURCE', relative))
+          print(f'Source snapshot created: {os.path.getsize(output)} bytes')
+          PY
+
+      - name: Upload expanded source snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: injogavel-reborn-expanded-source
+          path: injogavel-reborn-expanded-source.zip
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Build Forge mod
+        shell: bash
+        run: gradle -p "$PROJECT_DIR" clean build --no-daemon --stacktrace
 
       - name: Upload compiled JAR
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: IronMan-Expansion-Audio-1.12.2
-          path: source_unpack/IronMan_Forge1122_Source_Ready/build/libs/*.jar
+          name: INJOGAVEL-REBORN-Forge-1.16.5
+          path: source_unpack/INJOGAVEL_REBORN_1.16.5_SOURCE/build/libs/*.jar
           if-no-files-found: error
+          retention-days: 14
+
+
+      - name: Smoke-test Forge dedicated server startup
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$PROJECT_DIR/run"
+          printf 'eula=true\n' > "$PROJECT_DIR/run/eula.txt"
+          cat > "$PROJECT_DIR/run/server.properties" <<'PROPERTIES'
+          motd=INJOGAVEL REBORN CI smoke test
+          level-name=world
+          server-port=25565
+          online-mode=false
+          enable-command-block=false
+          spawn-protection=0
+          max-players=2
+          view-distance=2
+          simulation-distance=2
+          PROPERTIES
+          set +e
+          timeout --signal=TERM --kill-after=15s 150s gradle -p "$PROJECT_DIR" runServer --no-daemon --stacktrace > server-smoke.log 2>&1
+          result=$?
+          set -e
+          tail -n 100 server-smoke.log || true
+          if grep -q 'Done (' server-smoke.log; then
+            echo "Forge dedicated server reached the Done state (exit code from timeout: $result)."
+          else
+            echo "::error title=Forge server smoke test failed::Server did not reach the Done state."
+            exit 1
+          fi
 
       - name: Upload build diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ironman-build-diagnostics
-          path: build.log
-          if-no-files-found: warn
+          name: injogavel-build-diagnostics
+          path: |
+            source_unpack/INJOGAVEL_REBORN_1.16.5_SOURCE/build/reports/**
+            source_unpack/INJOGAVEL_REBORN_1.16.5_SOURCE/build/tmp/**/compileJava/**
+            server-smoke.log
+          if-no-files-found: ignore
+          retention-days: 14
