@@ -117,4 +117,36 @@ if "MonsterEntity" in omnitrix_special:
     raise SystemExit("Omnitrix special moves must not target hostile entities in this non-combat build.")
 
 print(f"Validated {len(recipes)} Fabricator recipes, {len(list(crafting_dir.glob('*.json')))} crafting-table recipes and {len(expected_powers)} non-combat active registrations.")
+
+alien_layer = (project / "src/main/java/br/injogavel/OmnitrixAlienLayer.java").read_text(encoding="utf-8")
+client_setup = (project / "src/main/java/br/injogavel/OmnitrixClientSetup.java").read_text(encoding="utf-8")
+render_events = (project / "src/main/java/br/injogavel/OmnitrixRenderEvents.java").read_text(encoding="utf-8")
+if "TRACKING_ENTITY_AND_SELF" not in ability_network or "writeUniqueId" not in ability_network or "readUniqueId" not in ability_network:
+    raise SystemExit("Omnitrix form state is not synchronized to tracking clients.")
+if "getActiveForm" not in alien_layer or "ModelRenderer" not in alien_layer or "getEntityCutoutNoCull" not in alien_layer:
+    raise SystemExit("Modular 3D alien render layer is incomplete.")
+if "textures/entity/omnitrix/" not in alien_layer or "addLayer(new OmnitrixAlienLayer" not in client_setup:
+    raise SystemExit("Omnitrix 3D layer or its texture resource path is not registered.")
+if "setAllVisible(false)" not in render_events or "setAllVisible(true)" not in render_events:
+    raise SystemExit("Vanilla player model visibility is not toggled around an active transformation.")
+texture_dir = project / "src/main/resources/assets/injogavel/textures/entity/omnitrix"
+expected_textures = [
+    "pyronite", "tetramand", "kineceleran", "petrosapien", "ectonurite",
+    "vulpimancer", "galvanic_mechamorph", "galvan", "lepidopterran", "piscciss_volan",
+    "vaxasaurian", "sonorosian", "polymorph", "necrofriggian", "aerophibian",
+    "crystalsapien", "florauna", "nanomech", "amperi", "citrakayah",
+    "ultimate_vaxasaurian", "ultimate_necrofriggian", "ultimate_petorosapien",
+    "ultimate_pyronite", "ultimate_ectonurite", "ultimate_sonorosian",
+    "ultimate_galvanic", "ultimate_arburian", "ultimate_kineceleran", "ultimate_florauna"
+]
+for texture_name in expected_textures:
+    texture_file = texture_dir / (texture_name + ".png")
+    if not texture_file.is_file():
+        raise SystemExit("Missing Omnitrix texture: " + texture_name)
+    data = texture_file.read_bytes()
+    if data[:8] != b"\\x89PNG\\r\\n\\x1a\\n" or int.from_bytes(data[16:20], "big") != 64 or int.from_bytes(data[20:24], "big") != 64:
+        raise SystemExit("Invalid 64x64 PNG Omnitrix texture: " + texture_name)
+if len(list(texture_dir.glob("*.png"))) != 30:
+    raise SystemExit("Expected exactly 30 Omnitrix 3D form textures.")
+
 print(f"Registered standalone item/block IDs checked: {len(registered)}")

@@ -30,7 +30,8 @@ Os materiais antigos que dependiam de LucraftCore foram substituídos por itens 
 - Partículas e efeitos de som acompanham a transformação e a reversão.
 - A duração aumenta por geração e o retorno também ocorre automaticamente ao acabar o tempo.
 - Os perfis aplicam conjuntos de efeitos e atributos de jogo de acordo com a espécie selecionada.
-- Limitação visual importante: o pacote contém retratos 2D para seleção, mas não geometrias/rigs 3D completos e consistentes. A seleção e o HUD usam esses retratos; a transformação ainda não substitui o modelo humano do jogador por um alien 3D animado.
+- A transformação agora usa uma camada de renderização 3D modular no cliente, que oculta o modelo humano padrão enquanto a forma está ativa e desenha um modelo com proporções e peças tridimensionais próprias por família de DNA (braços extras, cristas, placas cristalinas, capuzes, asas, nadadeiras, cauda, antenas e placas Supremas).
+- As 30 formas possuem atlas de textura 64×64 gerados pelo projeto; a geometria é modular em cuboides e ainda não equivale a 30 rigs orgânicos esculpidos com animações próprias. A renderização visual precisa de teste manual em cliente Minecraft; o CI verifica compilação e inicialização do servidor, não a aparência em jogo.
 
 ## Controles de armadura
 - R seleciona a habilidade compatível seguinte.

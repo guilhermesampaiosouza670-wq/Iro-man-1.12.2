@@ -1,6 +1,7 @@
 package br.injogavel;
 
 import java.util.function.Supplier;
+import java.util.UUID;
 
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.network.PacketBuffer;
@@ -14,7 +15,7 @@ import net.minecraftforge.fml.network.simple.SimpleChannel;
 
 /** Server-authoritative keybind channel plus compact Omnitrix HUD state sync. */
 public final class AbilityNetwork {
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(InjogavelMod.MODID, "abilities"),
             () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -34,8 +35,8 @@ public final class AbilityNetwork {
 
     public static void sendHudState(ServerPlayerEntity player, boolean visible, int generation,
             int index, String formId, int ticksRemaining, int cooldownRemaining) {
-        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new HudMessage(visible, generation, index, formId, ticksRemaining, cooldownRemaining));
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
+                new HudMessage(player.getUniqueID(), visible, generation, index, formId, ticksRemaining, cooldownRemaining));
     }
 
     public static final class AbilityMessage {
@@ -75,6 +76,7 @@ public final class AbilityNetwork {
     }
 
     public static final class HudMessage {
+        private final UUID playerId;
         private final boolean visible;
         private final int generation;
         private final int index;
@@ -82,8 +84,9 @@ public final class AbilityNetwork {
         private final int ticksRemaining;
         private final int cooldownRemaining;
 
-        private HudMessage(boolean visible, int generation, int index, String formId,
+        private HudMessage(UUID playerId, boolean visible, int generation, int index, String formId,
                 int ticksRemaining, int cooldownRemaining) {
+            this.playerId = playerId;
             this.visible = visible;
             this.generation = generation;
             this.index = index;
@@ -93,6 +96,7 @@ public final class AbilityNetwork {
         }
 
         private static void encode(HudMessage message, PacketBuffer buffer) {
+            buffer.writeUniqueId(message.playerId);
             buffer.writeBoolean(message.visible);
             buffer.writeVarInt(message.generation);
             buffer.writeVarInt(message.index);
@@ -102,14 +106,14 @@ public final class AbilityNetwork {
         }
 
         private static HudMessage decode(PacketBuffer buffer) {
-            return new HudMessage(buffer.readBoolean(), buffer.readVarInt(), buffer.readVarInt(),
+            return new HudMessage(buffer.readUniqueId(), buffer.readBoolean(), buffer.readVarInt(), buffer.readVarInt(),
                     buffer.readString(64), buffer.readVarInt(), buffer.readVarInt());
         }
 
         private static void handle(HudMessage message, Supplier<NetworkEvent.Context> supplier) {
             NetworkEvent.Context context = supplier.get();
             context.enqueueWork(() -> DistExecutor.safeRunWhenOn(Dist.CLIENT,
-                    () -> () -> OmnitrixHud.update(message.visible, message.generation, message.index,
+                    () -> () -> OmnitrixHud.update(message.playerId, message.visible, message.generation, message.index,
                             message.formId, message.ticksRemaining, message.cooldownRemaining)));
             context.setPacketHandled(true);
         }

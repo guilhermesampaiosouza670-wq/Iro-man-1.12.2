@@ -223,6 +223,7 @@ jobs:
           LANG_DIR="$PROJECT_DIR/src/main/resources/assets/injogavel/lang"
           mkdir -p "$MODEL_DIR" "$LANG_DIR"
           cp -R "$RESOURCE_DIR/models/item/." "$MODEL_DIR/"
+          python3 MIGRACAO_INJOGAVEL_1.16.5/generate_omnitrix_textures.py "$PROJECT_DIR"
           python3 - "$RESOURCE_DIR/lang" "$LANG_DIR" <<'PY'
           import json, pathlib, sys
           source = pathlib.Path(sys.argv[1])
