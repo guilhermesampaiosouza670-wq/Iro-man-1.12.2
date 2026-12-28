@@ -69,6 +69,36 @@ jobs:
         shell: bash
         run: gradle -p "$PROJECT_DIR" clean build --no-daemon --stacktrace
 
+      - name: Package expanded source snapshot for audit
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          import zipfile
+          project = os.environ['PROJECT_DIR']
+          output = 'injogavel-reborn-expanded-source.zip'
+          excluded = {'.gradle', 'build', 'run', '.idea', '.git'}
+          with zipfile.ZipFile(output, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+              for root, dirs, files in os.walk(project):
+                  dirs[:] = [d for d in dirs if d not in excluded]
+                  for filename in files:
+                      full = os.path.join(root, filename)
+                      relative = os.path.relpath(full, project)
+                      archive.write(full, os.path.join('INJOGAVEL_REBORN_1.16.5_SOURCE', relative))
+          print(f'Source snapshot created: {os.path.getsize(output)} bytes')
+          PY
+
+      - name: Upload expanded source snapshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: injogavel-reborn-expanded-source
+          path: injogavel-reborn-expanded-source.zip
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Upload compiled JAR
         if: success()
         uses: actions/upload-artifact@v4
