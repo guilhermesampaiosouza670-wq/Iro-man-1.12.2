@@ -170,9 +170,9 @@ public final class OmnitrixAlienLayer extends LayerRenderer<AbstractClientPlayer
 
     private static void addWings(PlayerModel<?> m) {
         ModelRenderer left = extra(m, m.bipedBody, 16, 16, 3, 1, 1, 0, -1, 0, 9, 1, 12);
-        left.zoRot = -0.32F;
+        left.rotateAngleZ = -0.32F;
         ModelRenderer right = extra(m, m.bipedBody, 16, 16, -3, 1, 1, -9, -1, 0, 9, 1, 12);
-        right.zoRot = 0.32F;
+        right.rotateAngleZ = 0.32F;
         extra(m, m.bipedHead, 0, 0, -3, -5, 0, -1, -3, -1, 2, 4, 2);
         extra(m, m.bipedHead, 0, 0, 3, -5, 0, -1, -3, -1, 2, 4, 2);
     }
