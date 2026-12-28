@@ -1,12 +1,11 @@
 package br.injogavel;
 
 import com.mojang.blaze3d.matrix.MatrixStack;
-
 import net.minecraft.client.gui.screen.inventory.ContainerScreen;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.util.text.ITextComponent;
 
-/** Count-aware 13-slot fabrication interface. */
+/** Count-aware 14-slot fabrication interface using the MCP 1.16.5 screen hooks. */
 public final class FabricatorScreen extends ContainerScreen<FabricatorMenu> {
     public FabricatorScreen(FabricatorMenu menu, PlayerInventory inventory, ITextComponent title) {
         super(menu, inventory, title);
@@ -15,7 +14,7 @@ public final class FabricatorScreen extends ContainerScreen<FabricatorMenu> {
     }
 
     @Override
-    protected void renderBg(MatrixStack stack, float partialTicks, int mouseX, int mouseY) {
+    protected void drawGuiContainerBackgroundLayer(MatrixStack stack, float partialTicks, int mouseX, int mouseY) {
         int left = (width - xSize) / 2;
         int top = (height - ySize) / 2;
         fill(stack, left, top, left + xSize, top + ySize, 0xFF171B22);
@@ -36,9 +35,9 @@ public final class FabricatorScreen extends ContainerScreen<FabricatorMenu> {
     }
 
     @Override
-    protected void renderLabels(MatrixStack stack, int mouseX, int mouseY) {
-        font.drawString(stack, "FABRICATOR TIER " + menu.getTier(), 8, 6, 0xE8EDF5);
-        font.drawString(stack, "13 entradas", 8, 96, 0xAAB8C9);
+    protected void drawGuiContainerForegroundLayer(MatrixStack stack, int mouseX, int mouseY) {
+        font.drawString(stack, "FABRICATOR TIER " + container.getTier(), 8, 6, 0xE8EDF5);
+        font.drawString(stack, "14 entradas", 8, 96, 0xAAB8C9);
         font.drawString(stack, "SAÍDA", 190, 38, 0xE8EDF5);
         font.drawString(stack, "Inventário", 8, 120, 0xE8EDF5);
     }
