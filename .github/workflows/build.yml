@@ -65,10 +65,6 @@ jobs:
       - name: Validate imported armor data and textures
         run: python3 "$PROJECT_DIR/tools/validate_migration.py"
 
-      - name: Build Forge mod
-        shell: bash
-        run: gradle -p "$PROJECT_DIR" clean build --no-daemon --stacktrace
-
       - name: Package expanded source snapshot for audit
         if: always()
         shell: bash
@@ -98,6 +94,10 @@ jobs:
           path: injogavel-reborn-expanded-source.zip
           if-no-files-found: warn
           retention-days: 7
+
+      - name: Build Forge mod
+        shell: bash
+        run: gradle -p "$PROJECT_DIR" clean build --no-daemon --stacktrace
 
       - name: Upload compiled JAR
         if: success()
