@@ -18,6 +18,7 @@ import org.lwjgl.glfw.GLFW;
 public final class ClientKeyBindings {
     private static KeyBinding cycleAbility;
     private static KeyBinding activateAbility;
+    private static KeyBinding specialAbility;
 
     private ClientKeyBindings() {}
 
@@ -28,8 +29,11 @@ public final class ClientKeyBindings {
                     InputMappings.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.injogavel");
             activateAbility = new KeyBinding("key.injogavel.activate",
                     InputMappings.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.injogavel");
+            specialAbility = new KeyBinding("key.injogavel.special",
+                    InputMappings.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.injogavel");
             ClientRegistry.registerKeyBinding(cycleAbility);
             ClientRegistry.registerKeyBinding(activateAbility);
+            ClientRegistry.registerKeyBinding(specialAbility);
             ScreenManager.registerFactory(FabricatorRegistry.FABRICATOR_MENU.get(), FabricatorScreen::new);
             MinecraftForge.EVENT_BUS.addListener(ClientKeyBindings::onClientTick);
         });
@@ -41,5 +45,6 @@ public final class ClientKeyBindings {
         if (minecraft.player == null || minecraft.world == null) return;
         if (cycleAbility != null && cycleAbility.isPressed()) AbilityNetwork.sendToServer(0);
         if (activateAbility != null && activateAbility.isPressed()) AbilityNetwork.sendToServer(1);
+        if (specialAbility != null && specialAbility.isPressed()) AbilityNetwork.sendToServer(2);
     }
 }

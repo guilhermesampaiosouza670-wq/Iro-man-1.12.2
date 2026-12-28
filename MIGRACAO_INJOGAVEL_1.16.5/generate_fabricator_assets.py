@@ -349,7 +349,8 @@ pt = {
     "block.injogavel.fabricator_tier_5":"Fabricator Tier V",
     "key.categories.injogavel":"INJOGAVEL REBORN",
     "key.injogavel.cycle":"Selecionar próxima habilidade / DNA",
-    "key.injogavel.activate":"Ativar habilidade / transformar"
+    "key.injogavel.activate":"Ativar habilidade / transformar",
+    "key.injogavel.special":"Ativar poder especial da transformação"
 }
 en = {
     "block.injogavel.fabricator_tier_1":"Fabricator Tier I",
@@ -359,7 +360,8 @@ en = {
     "block.injogavel.fabricator_tier_5":"Fabricator Tier V",
     "key.categories.injogavel":"INJOGAVEL REBORN",
     "key.injogavel.cycle":"Select next ability / DNA",
-    "key.injogavel.activate":"Activate ability / transform"
+    "key.injogavel.activate":"Activate ability / transform",
+    "key.injogavel.special":"Activate current alien special ability"
 }
 for name, translations in (("pt_br",pt),("en_us",en)):
     lang_path=asset_root / "lang" / f"{name}.json"

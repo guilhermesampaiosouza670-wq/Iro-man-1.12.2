@@ -24,6 +24,7 @@ Os materiais antigos que dependiam de LucraftCore foram substituídos por itens 
 - Os três controladores possuem receitas próprias em uma mesa de trabalho; as gerações superiores exigem o controlador anterior e componentes de tiers mais altos.
 - Segure o controlador e pressione R para percorrer o DNA disponível.
 - Pressione G para transformar; pressione G novamente para reverter.
+- Pressione V para ativar o movimento especial da forma alienígena selecionada; cada família de DNA possui um efeito próprio, com recarga.
 - A duração aumenta por geração e o retorno também ocorre automaticamente ao acabar o tempo.
 - Os perfis aplicam conjuntos de efeitos e atributos de jogo de acordo com a espécie selecionada.
 - Limitação visual importante: os recursos importados não incluem rigs e modelos 3D completos e consistentes para todos os aliens. Nesta Alpha, a transformação não substitui o modelo humano do jogador por um alien 3D animado.

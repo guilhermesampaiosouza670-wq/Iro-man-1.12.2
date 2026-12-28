@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Validate generated Fabricator recipes against the mod's actual registrations."""
+import json
+import pathlib
+import re
+import sys
+
+project = pathlib.Path(sys.argv[1]).resolve()
+resources = project / "src/main/resources/data/injogavel"
+suit_registry = (project / "src/main/java/br/injogavel/SuitRegistry.java").read_text(encoding="utf-8")
+fabricator_registry = (project / "src/main/java/br/injogavel/FabricatorRegistry.java").read_text(encoding="utf-8")
+omnitrix_registry = (project / "src/main/java/br/injogavel/OmnitrixRegistry.java").read_text(encoding="utf-8")
+
+registered = {"injogavel:" + item for item in re.findall(
+    r'new PartSpec\("[^"]+",\s*"([a-z0-9_]+)"', suit_registry)}
+registered.update("injogavel:" + item for item in re.findall(
+    r'material\("([a-z0-9_]+)"\)', fabricator_registry))
+registered.update("injogavel:" + item for item in re.findall(
+    r'registerMaterial\("([a-z0-9_]+)"', fabricator_registry))
+registered.update("injogavel:fabricator_tier_" + str(tier) for tier in range(1, 6))
+registered.update("injogavel:" + item for item in re.findall(
+    r'ITEMS\.register\("([a-z0-9_]+)"', omnitrix_registry))
+
+catalog_path = resources / "fabricator_recipes.json"
+catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+recipes = catalog.get("recipes", [])
+if len(recipes) < 500:
+    raise SystemExit(f"Expected at least 500 catalog entries; found {len(recipes)}")
+
+recipe_ids = set()
+for recipe in recipes:
+    recipe_id = recipe.get("id")
+    if not recipe_id or recipe_id in recipe_ids:
+        raise SystemExit(f"Missing or duplicate recipe id: {recipe_id}")
+    recipe_ids.add(recipe_id)
+    tier = int(recipe.get("tier", 0))
+    ingredients = recipe.get("ingredients", {})
+    result = recipe.get("result", {}).get("item", "")
+    if tier not in range(1, 6):
+        raise SystemExit(f"Invalid Fabricator tier in {recipe_id}: {tier}")
+    if not ingredients or len(ingredients) > 14:
+        raise SystemExit(f"Invalid ingredient slot count in {recipe_id}: {len(ingredients)}")
+    if result not in registered:
+        raise SystemExit(f"Recipe output is not registered by the mod: {recipe_id} -> {result}")
+    for item_id, amount in ingredients.items():
+        if int(amount) < 1 or int(amount) > 64:
+            raise SystemExit(f"Invalid ingredient amount in {recipe_id}: {item_id} x{amount}")
+        if item_id.startswith("minecraft:"):
+            continue
+        if item_id not in registered:
+            raise SystemExit(f"Recipe ingredient is not registered by the mod: {recipe_id} -> {item_id}")
+
+crafting_dir = resources / "recipes"
+for path in crafting_dir.glob("*.json"):
+    recipe = json.loads(path.read_text(encoding="utf-8"))
+    result_id = recipe.get("result", {}).get("item", "")
+    if result_id not in registered:
+        raise SystemExit(f"Crafting-table recipe output is not registered: {path.name} -> {result_id}")
+    for ingredient in recipe.get("key", {}).values():
+        item_id = ingredient.get("item", "")
+        if item_id.startswith("minecraft:") or item_id in registered:
+            continue
+        raise SystemExit(f"Unknown crafting-table ingredient in {path.name}: {item_id}")
+
+print(f"Validated {len(recipes)} Fabricator recipes and {len(list(crafting_dir.glob('*.json')))} crafting-table recipes.")
+print(f"Registered standalone item/block IDs checked: {len(registered)}")

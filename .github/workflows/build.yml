@@ -130,12 +130,14 @@ jobs:
               "pt_br": {
                   "key.categories.injogavel": "INJOGAVEL REBORN",
                   "key.injogavel.cycle": "Selecionar próxima habilidade",
-                  "key.injogavel.activate": "Ativar habilidade selecionada"
+                  "key.injogavel.activate": "Ativar habilidade selecionada",
+                  "key.injogavel.special": "Ativar poder especial da transformação"
               },
               "en_us": {
                   "key.categories.injogavel": "INJOGAVEL REBORN",
                   "key.injogavel.cycle": "Select next ability",
-                  "key.injogavel.activate": "Activate selected ability"
+                  "key.injogavel.activate": "Activate selected ability",
+                  "key.injogavel.special": "Activate current alien special ability"
               }
           }.items():
               lang_path = root / "src/main/resources/assets/injogavel/lang" / (locale + ".json")
@@ -222,6 +224,12 @@ jobs:
           set -euo pipefail
           python3 MIGRACAO_INJOGAVEL_1.16.5/generate_fabricator_assets.py "$PROJECT_DIR"
 
+      - name: Validate Fabricator recipes and registered items
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 MIGRACAO_INJOGAVEL_1.16.5/validate_fabricator_catalog.py "$PROJECT_DIR"
+
       - name: Copy updated migration guides into build
         shell: bash
         run: |
@@ -291,7 +299,6 @@ jobs:
 
       - name: Smoke-test Forge dedicated server startup
         if: success()
-        continue-on-error: true
         shell: bash
         run: |
           set -euo pipefail

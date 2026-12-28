@@ -9,7 +9,7 @@ import net.minecraftforge.fml.network.NetworkEvent;
 import net.minecraftforge.fml.network.NetworkRegistry;
 import net.minecraftforge.fml.network.simple.SimpleChannel;
 
-/** Server-authoritative channel for suit ability keybinds. */
+/** Server-authoritative channel for suit and Omnitrix ability keybinds. */
 public final class AbilityNetwork {
     private static final String PROTOCOL = "1";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
@@ -49,6 +49,14 @@ public final class AbilityNetwork {
                 if (player == null) return;
                 if (message.action == 0) SuitPowerHandler.cycleAbility(player);
                 if (message.action == 1) SuitPowerHandler.activateAbility(player);
+                if (message.action == 2) {
+                    if (OmnitrixHandler.isHoldingController(player)) {
+                        OmnitrixHandler.specialAbility(player);
+                    } else {
+                        player.sendStatusMessage(new net.minecraft.util.text.StringTextComponent(
+                                "§2[OMNITRIX] §fSegure um controlador para usar a habilidade especial."), true);
+                    }
+                }
             });
             context.setPacketHandled(true);
         }

@@ -8,7 +8,9 @@
 
 ## Funcionalidades integradas na migração
 - Três controladores Omnitrix (Protótipo, Recalibrado e Ultimatrix) com 10, 20 e 30 perfis de DNA por efeitos e atributos.
-- Controles R para seleção e G para ativação/reversão.
+- Controles R para seleção, G para ativação/reversão e V para o movimento especial da forma ativa.
+- Movimentos especiais do Omnitrix executados no servidor e com recarga.
+- Os efeitos que o jogador possuía antes da transformação são salvos e restaurados ao reverter.
 - Fabricator Tier I–V com interface de 14 entradas, catálogo de receitas e consumo das quantidades reais de ingredientes.
 - Materiais independentes que substituem itens antigos de LucraftCore/Infinity ausentes nesta versão.
 - Efeitos passivos de armaduras, mobilidade, visão, proteção e utilidades compatíveis.
