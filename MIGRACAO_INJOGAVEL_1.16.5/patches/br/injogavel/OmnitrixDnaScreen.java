@@ -59,9 +59,9 @@ public final class OmnitrixDnaScreen extends Screen {
     public void render(MatrixStack matrixStack, int mouseX, int mouseY, float partialTicks) {
         this.renderBackground(matrixStack);
         AbstractGui.fill(matrixStack, 0, 0, this.width, this.height, 0xE8111810);
-        this.drawCenteredString(matrixStack, this.fontRenderer,
+        this.drawCenteredString(matrixStack, this.font,
                 new StringTextComponent("OMNITRIX • SELEÇÃO DE DNA"), this.width / 2, 10, 0xFF9BE875);
-        this.drawCenteredString(matrixStack, this.fontRenderer,
+        this.drawCenteredString(matrixStack, this.font,
                 new StringTextComponent("Clique em uma forma • Role para ver todas"),
                 this.width / 2, 22, 0xFFE4EDE0);
 
@@ -91,8 +91,8 @@ public final class OmnitrixDnaScreen extends Screen {
                         "textures/gui/" + folder + "/" + icon + ".png");
                 this.minecraft.getTextureManager().bindTexture(texture);
                 this.blit(matrixStack, x + 8, y + 2, 0, 0, 42, 42, 64, 64);
-                String label = this.fontRenderer.trimStringToWidth(NAMES[generation][index], CELL_WIDTH - 4);
-                this.drawCenteredString(matrixStack, this.fontRenderer, new StringTextComponent(label),
+                String label = this.font.trimStringToWidth(NAMES[generation][index], CELL_WIDTH - 4);
+                this.drawCenteredString(matrixStack, this.font, new StringTextComponent(label),
                         x + CELL_WIDTH / 2, y + 44, 0xFFFFFFFF);
             }
         }
