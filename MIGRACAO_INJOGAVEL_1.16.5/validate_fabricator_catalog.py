@@ -95,5 +95,13 @@ if "OmnitrixHandler.activateOrRevert(player)" not in omnitrix_restore or "restor
 if "public static void activate(ServerPlayerEntity player)" not in omnitrix_special:
     raise SystemExit("Omnitrix signature-move handler is missing its activation entry point.")
 
-print(f"Validated {len(recipes)} Fabricator recipes, {len(list(crafting_dir.glob('*.json')))} crafting-table recipes and {len(expected_powers)} added ability registrations.")
+for label, source in [("suit powers", suit_power), ("Omnitrix special moves", omnitrix_special)]:
+    forbidden = ["attackEntityFrom(", "setFire(", "beamAttack(", "pulseAttack(", "shockwave("]
+    found = [token for token in forbidden if token in source]
+    if found:
+        raise SystemExit(f"Non-combat build contains attack routines in {label}: {found}")
+if "MonsterEntity" in omnitrix_special:
+    raise SystemExit("Omnitrix special moves must not target hostile entities in this non-combat build.")
+
+print(f"Validated {len(recipes)} Fabricator recipes, {len(list(crafting_dir.glob('*.json')))} crafting-table recipes and {len(expected_powers)} non-combat active registrations.")
 print(f"Registered standalone item/block IDs checked: {len(registered)}")
