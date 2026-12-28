@@ -146,6 +146,52 @@ first_station = {
 (crafting_dir / "fabricator_tier_1.json").write_text(
     json.dumps(first_station, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
+# The three Omnitrix controllers are craftable progression items, not creative-only tokens.
+# Higher generations consume the previous controller and higher-tier materials.
+omnitrix_recipes = {
+    "prototype_omnitrix": {
+        "pattern": ["ACA", "BDB", "AEA"],
+        "key": {
+            "A": {"item": "injogavel:material_tri_polymer_blue"},
+            "B": {"item": "minecraft:redstone"},
+            "C": {"item": "injogavel:material_advanced_circuit"},
+            "D": {"item": "minecraft:clock"},
+            "E": {"item": "minecraft:iron_ingot"}
+        }
+    },
+    "recalibrated_omnitrix": {
+        "pattern": ["ABA", "CDC", "EFE"],
+        "key": {
+            "A": {"item": "injogavel:material_plate_gold_titanium_alloy"},
+            "B": {"item": "injogavel:material_mv_capacitor"},
+            "C": {"item": "injogavel:material_advanced_circuit"},
+            "D": {"item": "injogavel:prototype_omnitrix"},
+            "E": {"item": "minecraft:diamond"},
+            "F": {"item": "injogavel:fabricator_core_tier_2"}
+        }
+    },
+    "ultimatrix_controller": {
+        "pattern": ["ABA", "CDC", "EFE"],
+        "key": {
+            "A": {"item": "injogavel:material_plate_uru"},
+            "B": {"item": "injogavel:material_block_uru"},
+            "C": {"item": "injogavel:material_advanced_circuit"},
+            "D": {"item": "injogavel:recalibrated_omnitrix"},
+            "E": {"item": "minecraft:nether_star"},
+            "F": {"item": "injogavel:fabricator_core_tier_5"}
+        }
+    }
+}
+for controller, definition in omnitrix_recipes.items():
+    recipe = {
+        "type": "minecraft:crafting_shaped",
+        "pattern": definition["pattern"],
+        "key": definition["key"],
+        "result": {"item": "injogavel:" + controller}
+    }
+    (crafting_dir / (controller + ".json")).write_text(
+        json.dumps(recipe, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+
 # Each next bench is assembled at the previous tier, using its new core.
 station_recipes = [
     (2, 1, {"injogavel:fabricator_tier_1":1,"injogavel:fabricator_core_tier_2":1,"minecraft:diamond_block":4}),
