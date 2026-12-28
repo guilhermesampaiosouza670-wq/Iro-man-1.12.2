@@ -46,7 +46,7 @@ def method_body(source, signature):
 
 
 def switch_case_ids(source):
-    return set(re.findall(r'\bcase\s+"([^"]+)"\\s*:', source))
+    return set(re.findall(r'\bcase\s+"([^"]+)"\s*:', source))
 
 
 def default_tail(source, switch_marker):
@@ -170,10 +170,10 @@ def main(project):
         )
 
     apply_default = default_tail(apply_body, "switch (form.id)")
-    if re.search(r"\\beffect\\s*\\(", apply_default):
+    if re.search(r"\beffect\s*\(", apply_default):
         raise SystemExit("Generic fallback effects are forbidden in OmnitrixHandler.apply().")
     special_default = default_tail(special_body, "switch (form)")
-    if re.search(r"\\b(?:buff|dash|growPlants)\\s*\\(", special_default) or "return;" not in special_default:
+    if re.search(r"\b(?:buff|dash|growPlants)\s*\(", special_default) or "return;" not in special_default:
         raise SystemExit("Missing signature powers must stop safely; generic fallback powers are forbidden.")
 
     power_audit = {
