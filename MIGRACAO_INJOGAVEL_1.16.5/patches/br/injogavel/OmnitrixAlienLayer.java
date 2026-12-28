@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.model.PlayerModel;
 import net.minecraft.client.renderer.model.ModelRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.MathHelper;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import net.minecraft.client.entity.player.AbstractClientPlayerEntity;
@@ -35,6 +36,15 @@ public final class OmnitrixAlienLayer extends LayerRenderer<AbstractClientPlayer
         setPartsVisible(model, true);
         model.setLivingAnimations(player, limbSwing, limbSwingAmount, partialTicks);
         model.setRotationAngles(player, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        // Procedural idle motion keeps the alien silhouette alive without external animation libraries.
+        float pulse = MathHelper.sin(ageInTicks * 0.075F);
+        model.bipedBody.rotateAngleY += pulse * 0.035F;
+        model.bipedHead.rotateAngleY += pulse * 0.018F;
+        if (appearance.wings != null) {
+            float flap = MathHelper.sin(ageInTicks * 0.42F) * 0.48F;
+            appearance.wings[0].rotateAngleZ = -0.32F - flap;
+            appearance.wings[1].rotateAngleZ = 0.32F + flap;
+        }
 
         matrices.push();
         matrices.scale(appearance.scaleX, appearance.scaleY, appearance.scaleZ);
@@ -79,7 +89,8 @@ public final class OmnitrixAlienLayer extends LayerRenderer<AbstractClientPlayer
         if (base.equals("vulpimancer")) addBeastEarsAndMuzzle(model);
         if (base.equals("galvanic_mechamorph")) addTechCrest(model);
         if (base.equals("galvan")) addGalvanHead(model);
-        if (base.equals("lepidopterran") || base.equals("aerophibian")) addWings(model);
+        ModelRenderer[] wings = null;
+        if (base.equals("lepidopterran") || base.equals("aerophibian")) wings = addWings(model);
         if (base.equals("piscciss_volan")) addAquaticFins(model);
         if (base.equals("vaxasaurian")) addDinosaurArmorAndTail(model);
         if (base.equals("sonorosian")) addSoundDiscs(model);
@@ -92,7 +103,7 @@ public final class OmnitrixAlienLayer extends LayerRenderer<AbstractClientPlayer
         String textureName = form;
         ResourceLocation texture = new ResourceLocation(InjogavelMod.MODID,
                 "textures/entity/omnitrix/" + textureName + ".png");
-        return new Appearance(model, texture, sx, sy, sz);
+        return new Appearance(model, texture, sx, sy, sz, wings);
     }
 
     private static String baseForm(String form) {
@@ -168,13 +179,14 @@ public final class OmnitrixAlienLayer extends LayerRenderer<AbstractClientPlayer
         extra(m, m.bipedHead, 0, 0, 3, -6, 0, -1, -2, -1, 2, 3, 2);
     }
 
-    private static void addWings(PlayerModel<?> m) {
+    private static ModelRenderer[] addWings(PlayerModel<?> m) {
         ModelRenderer left = extra(m, m.bipedBody, 16, 16, 3, 1, 1, 0, -1, 0, 9, 1, 12);
         left.rotateAngleZ = -0.32F;
         ModelRenderer right = extra(m, m.bipedBody, 16, 16, -3, 1, 1, -9, -1, 0, 9, 1, 12);
         right.rotateAngleZ = 0.32F;
         extra(m, m.bipedHead, 0, 0, -3, -5, 0, -1, -3, -1, 2, 4, 2);
         extra(m, m.bipedHead, 0, 0, 3, -5, 0, -1, -3, -1, 2, 4, 2);
+        return new ModelRenderer[] { left, right };
     }
 
     private static void addAquaticFins(PlayerModel<?> m) {
@@ -232,13 +244,15 @@ public final class OmnitrixAlienLayer extends LayerRenderer<AbstractClientPlayer
         private final PlayerModel<AbstractClientPlayerEntity> model;
         private final ResourceLocation texture;
         private final float scaleX, scaleY, scaleZ;
+        private final ModelRenderer[] wings;
         private Appearance(PlayerModel<AbstractClientPlayerEntity> model, ResourceLocation texture,
-                float scaleX, float scaleY, float scaleZ) {
+                float scaleX, float scaleY, float scaleZ, ModelRenderer[] wings) {
             this.model = model;
             this.texture = texture;
             this.scaleX = scaleX;
             this.scaleY = scaleY;
             this.scaleZ = scaleZ;
+            this.wings = wings;
         }
     }
 }
