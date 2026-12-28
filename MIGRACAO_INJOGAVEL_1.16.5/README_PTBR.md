@@ -20,10 +20,13 @@
 Os materiais antigos que dependiam de LucraftCore foram substituídos por itens próprios e receitas novas com recursos vanilla. Esta é uma progressão independente e jogável, não uma reprodução 1:1 dos balanceamentos e itens externos originais.
 
 ## Omnitrix
+- O Omnitrix Protótipo, o Recalibrado e o Ultimatrix são itens independentes, com 10, 20 e 30 perfis de DNA.
+- Os três controladores possuem receitas próprias em uma mesa de trabalho; as gerações superiores exigem o controlador anterior e componentes de tiers mais altos.
 - Segure o controlador e pressione R para percorrer o DNA disponível.
 - Pressione G para transformar; pressione G novamente para reverter.
 - A duração aumenta por geração e o retorno também ocorre automaticamente ao acabar o tempo.
-- Os perfis mudam efeitos e atributos de jogo. As texturas e artes importadas não incluem rigs e modelos 3D completos para todos os aliens, portanto esta Alpha ainda não troca o modelo do jogador por um alien animado.
+- Os perfis aplicam conjuntos de efeitos e atributos de jogo de acordo com a espécie selecionada.
+- Limitação visual importante: os recursos importados não incluem rigs e modelos 3D completos e consistentes para todos os aliens. Nesta Alpha, a transformação não substitui o modelo humano do jogador por um alien 3D animado.
 
 ## Controles de armadura
 - R seleciona a habilidade compatível seguinte.
