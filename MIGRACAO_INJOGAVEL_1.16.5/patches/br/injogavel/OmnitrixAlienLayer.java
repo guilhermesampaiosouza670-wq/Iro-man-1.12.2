@@ -115,117 +115,117 @@ public final class OmnitrixAlienLayer extends LayerRenderer<AbstractClientPlayer
 
     private static void addFourArms(PlayerModel<?> m) {
         extra(m, m.bipedBody, 40, 16, -5.0F, 5.0F, 0.0F, -2.0F, -1.0F, -2.0F, 4, 9, 4);
-        extra(m, m.body, 40, 16, 5.0F, 5.0F, 0.0F, -2.0F, -1.0F, -2.0F, 4, 9, 4);
-        extra(m, m.body, 16, 16, 0.0F, 1.5F, 0.0F, -5.0F, -1.0F, -2.5F, 10, 5, 5);
+        extra(m, m.bipedBody, 40, 16, 5.0F, 5.0F, 0.0F, -2.0F, -1.0F, -2.0F, 4, 9, 4);
+        extra(m, m.bipedBody, 16, 16, 0.0F, 1.5F, 0.0F, -5.0F, -1.0F, -2.5F, 10, 5, 5);
     }
 
     private static void addCrownAndShoulderSpines(PlayerModel<?> m, float s) {
         extra(m, m.bipedHead, 0, 0, 0, -6, -3, -1, -4, -1, 2, 5, 2);
-        extra(m, m.head, 0, 0, -3, -5, -1, -1, -3, -1, 2, 4, 2);
-        extra(m, m.head, 0, 0, 3, -5, -1, -1, -3, -1, 2, 4, 2);
-        extra(m, m.body, 16, 16, -4, 1, 0, -3, -3, -2, 3, 5, 4);
-        extra(m, m.body, 16, 16, 4, 1, 0, 0, -3, -2, 3, 5, 4);
+        extra(m, m.bipedHead, 0, 0, -3, -5, -1, -1, -3, -1, 2, 4, 2);
+        extra(m, m.bipedHead, 0, 0, 3, -5, -1, -1, -3, -1, 2, 4, 2);
+        extra(m, m.bipedBody, 16, 16, -4, 1, 0, -3, -3, -2, 3, 5, 4);
+        extra(m, m.bipedBody, 16, 16, 4, 1, 0, 0, -3, -2, 3, 5, 4);
     }
 
     private static void addSpeedCrest(PlayerModel<?> m) {
-        extra(m, m.head, 0, 0, 0, -3, 2, -1, -2, 2, 2, 3, 5);
-        extra(m, m.head, 0, 0, -3, -1, -1, -2, -2, -1, 3, 2, 2);
-        extra(m, m.head, 0, 0, 3, -1, -1, -1, -2, -1, 3, 2, 2);
-        extra(m, m.body, 16, 16, 0, 2, 2, -2, 0, 1, 4, 8, 3);
+        extra(m, m.bipedHead, 0, 0, 0, -3, 2, -1, -2, 2, 2, 3, 5);
+        extra(m, m.bipedHead, 0, 0, -3, -1, -1, -2, -2, -1, 3, 2, 2);
+        extra(m, m.bipedHead, 0, 0, 3, -1, -1, -1, -2, -1, 3, 2, 2);
+        extra(m, m.bipedBody, 16, 16, 0, 2, 2, -2, 0, 1, 4, 8, 3);
     }
 
     private static void addCrystalArmor(PlayerModel<?> m) {
-        extra(m, m.body, 16, 16, -4, 1, 0, -4, -3, -3, 4, 6, 6);
-        extra(m, m.body, 16, 16, 4, 1, 0, 0, -3, -3, 4, 6, 6);
-        extra(m, m.head, 0, 0, -3, -5, 0, -2, -4, -2, 3, 5, 3);
-        extra(m, m.head, 0, 0, 3, -5, 0, -1, -4, -2, 3, 5, 3);
-        extra(m, m.body, 32, 0, 0, 8, 0, -1, -2, -3, 2, 7, 2);
+        extra(m, m.bipedBody, 16, 16, -4, 1, 0, -4, -3, -3, 4, 6, 6);
+        extra(m, m.bipedBody, 16, 16, 4, 1, 0, 0, -3, -3, 4, 6, 6);
+        extra(m, m.bipedHead, 0, 0, -3, -5, 0, -2, -4, -2, 3, 5, 3);
+        extra(m, m.bipedHead, 0, 0, 3, -5, 0, -1, -4, -2, 3, 5, 3);
+        extra(m, m.bipedBody, 32, 0, 0, 8, 0, -1, -2, -3, 2, 7, 2);
     }
 
     private static void addSpectralHood(PlayerModel<?> m) {
-        extra(m, m.head, 0, 0, 0, -5, 0, -5, -3, -5, 10, 2, 10);
-        extra(m, m.body, 16, 16, 0, 0, 2, -4, 0, 0, 8, 12, 2);
-        extra(m, m.body, 16, 16, -3, 9, 0, -2, 0, 0, 4, 5, 2);
+        extra(m, m.bipedHead, 0, 0, 0, -5, 0, -5, -3, -5, 10, 2, 10);
+        extra(m, m.bipedBody, 16, 16, 0, 0, 2, -4, 0, 0, 8, 12, 2);
+        extra(m, m.bipedBody, 16, 16, -3, 9, 0, -2, 0, 0, 4, 5, 2);
     }
 
     private static void addBeastEarsAndMuzzle(PlayerModel<?> m) {
-        extra(m, m.head, 0, 0, -3, -5, 0, -2, -4, -1, 3, 5, 3);
-        extra(m, m.head, 0, 0, 3, -5, 0, -1, -4, -1, 3, 5, 3);
-        extra(m, m.head, 0, 0, 0, -1, -4, -2, -2, -4, 4, 3, 4);
-        extra(m, m.body, 16, 16, 0, 2, 1, -3, 0, 0, 6, 7, 3);
+        extra(m, m.bipedHead, 0, 0, -3, -5, 0, -2, -4, -1, 3, 5, 3);
+        extra(m, m.bipedHead, 0, 0, 3, -5, 0, -1, -4, -1, 3, 5, 3);
+        extra(m, m.bipedHead, 0, 0, 0, -1, -4, -2, -2, -4, 4, 3, 4);
+        extra(m, m.bipedBody, 16, 16, 0, 2, 1, -3, 0, 0, 6, 7, 3);
     }
 
     private static void addTechCrest(PlayerModel<?> m) {
-        extra(m, m.head, 0, 0, 0, -7, 0, -1, -3, -1, 2, 4, 2);
-        extra(m, m.body, 16, 16, -4, 3, 0, -2, -2, -3, 4, 5, 6);
-        extra(m, m.body, 16, 16, 4, 3, 0, -2, -2, -3, 4, 5, 6);
-        extra(m, m.body, 32, 0, 0, 8, -2, -1, -1, 2, 5, 2, 2);
+        extra(m, m.bipedHead, 0, 0, 0, -7, 0, -1, -3, -1, 2, 4, 2);
+        extra(m, m.bipedBody, 16, 16, -4, 3, 0, -2, -2, -3, 4, 5, 6);
+        extra(m, m.bipedBody, 16, 16, 4, 3, 0, -2, -2, -3, 4, 5, 6);
+        extra(m, m.bipedBody, 32, 0, 0, 8, -2, -1, -1, 2, 5, 2, 2);
     }
 
     private static void addGalvanHead(PlayerModel<?> m) {
-        extra(m, m.head, 0, 0, 0, -2, -3, -3, -3, -2, 6, 5, 5);
-        extra(m, m.head, 0, 0, -3, -6, 0, -1, -2, -1, 2, 3, 2);
-        extra(m, m.head, 0, 0, 3, -6, 0, -1, -2, -1, 2, 3, 2);
+        extra(m, m.bipedHead, 0, 0, 0, -2, -3, -3, -3, -2, 6, 5, 5);
+        extra(m, m.bipedHead, 0, 0, -3, -6, 0, -1, -2, -1, 2, 3, 2);
+        extra(m, m.bipedHead, 0, 0, 3, -6, 0, -1, -2, -1, 2, 3, 2);
     }
 
     private static void addWings(PlayerModel<?> m) {
-        ModelRenderer left = extra(m, m.body, 16, 16, 3, 1, 1, 0, -1, 0, 9, 1, 12);
+        ModelRenderer left = extra(m, m.bipedBody, 16, 16, 3, 1, 1, 0, -1, 0, 9, 1, 12);
         left.zoRot = -0.32F;
-        ModelRenderer right = extra(m, m.body, 16, 16, -3, 1, 1, -9, -1, 0, 9, 1, 12);
+        ModelRenderer right = extra(m, m.bipedBody, 16, 16, -3, 1, 1, -9, -1, 0, 9, 1, 12);
         right.zoRot = 0.32F;
-        extra(m, m.head, 0, 0, -3, -5, 0, -1, -3, -1, 2, 4, 2);
-        extra(m, m.head, 0, 0, 3, -5, 0, -1, -3, -1, 2, 4, 2);
+        extra(m, m.bipedHead, 0, 0, -3, -5, 0, -1, -3, -1, 2, 4, 2);
+        extra(m, m.bipedHead, 0, 0, 3, -5, 0, -1, -3, -1, 2, 4, 2);
     }
 
     private static void addAquaticFins(PlayerModel<?> m) {
-        extra(m, m.head, 0, 0, -4, -3, 0, -2, -4, -1, 3, 7, 2);
-        extra(m, m.head, 0, 0, 4, -3, 0, -1, -4, -1, 3, 7, 2);
-        extra(m, m.body, 16, 16, 0, 8, 2, -1, 0, 0, 2, 10, 8);
-        extra(m, m.body, 32, 0, 0, 11, 7, -3, -1, 0, 6, 2, 7);
+        extra(m, m.bipedHead, 0, 0, -4, -3, 0, -2, -4, -1, 3, 7, 2);
+        extra(m, m.bipedHead, 0, 0, 4, -3, 0, -1, -4, -1, 3, 7, 2);
+        extra(m, m.bipedBody, 16, 16, 0, 8, 2, -1, 0, 0, 2, 10, 8);
+        extra(m, m.bipedBody, 32, 0, 0, 11, 7, -3, -1, 0, 6, 2, 7);
     }
 
     private static void addDinosaurArmorAndTail(PlayerModel<?> m) {
-        extra(m, m.body, 16, 16, 0, 1, 2, -4, -1, 0, 8, 6, 5);
-        extra(m, m.body, 32, 0, 0, 11, 2, -3, -1, 0, 6, 6, 5);
-        extra(m, m.body, 32, 0, 0, 15, 4, -2, -1, 0, 4, 7, 4);
-        extra(m, m.body, 32, 0, 0, 19, 6, -1, -1, 0, 2, 7, 3);
+        extra(m, m.bipedBody, 16, 16, 0, 1, 2, -4, -1, 0, 8, 6, 5);
+        extra(m, m.bipedBody, 32, 0, 0, 11, 2, -3, -1, 0, 6, 6, 5);
+        extra(m, m.bipedBody, 32, 0, 0, 15, 4, -2, -1, 0, 4, 7, 4);
+        extra(m, m.bipedBody, 32, 0, 0, 19, 6, -1, -1, 0, 2, 7, 3);
     }
 
     private static void addSoundDiscs(PlayerModel<?> m) {
-        extra(m, m.head, 0, 0, -4, 0, 0, -2, -2, -2, 4, 4, 4);
-        extra(m, m.head, 0, 0, 4, 0, 0, -2, -2, -2, 4, 4, 4);
-        extra(m, m.body, 16, 16, 0, 4, -2, -3, -2, -1, 6, 4, 2);
+        extra(m, m.bipedHead, 0, 0, -4, 0, 0, -2, -2, -2, 4, 4, 4);
+        extra(m, m.bipedHead, 0, 0, 4, 0, 0, -2, -2, -2, 4, 4, 4);
+        extra(m, m.bipedBody, 16, 16, 0, 4, -2, -3, -2, -1, 6, 4, 2);
     }
 
     private static void addGelRidges(PlayerModel<?> m) {
-        extra(m, m.body, 16, 16, 0, 3, 0, -4, -4, -3, 8, 8, 6);
-        extra(m, m.body, 32, 0, -2, 12, 0, -2, 0, -2, 4, 4, 4);
-        extra(m, m.body, 32, 0, 2, 12, 0, -2, 0, -2, 4, 4, 4);
+        extra(m, m.bipedBody, 16, 16, 0, 3, 0, -4, -4, -3, 8, 8, 6);
+        extra(m, m.bipedBody, 32, 0, -2, 12, 0, -2, 0, -2, 4, 4, 4);
+        extra(m, m.bipedBody, 32, 0, 2, 12, 0, -2, 0, -2, 4, 4, 4);
     }
 
     private static void addLeafCrown(PlayerModel<?> m) {
-        extra(m, m.head, 0, 0, -3, -6, 0, -1, -4, 0, 2, 5, 2);
-        extra(m, m.head, 0, 0, 3, -6, 0, -1, -4, 0, 2, 5, 2);
-        extra(m, m.body, 16, 16, -4, 3, 0, -2, -3, -2, 4, 7, 4);
-        extra(m, m.body, 16, 16, 4, 3, 0, -2, -3, -2, 4, 7, 4);
+        extra(m, m.bipedHead, 0, 0, -3, -6, 0, -1, -4, 0, 2, 5, 2);
+        extra(m, m.bipedHead, 0, 0, 3, -6, 0, -1, -4, 0, 2, 5, 2);
+        extra(m, m.bipedBody, 16, 16, -4, 3, 0, -2, -3, -2, 4, 7, 4);
+        extra(m, m.bipedBody, 16, 16, 4, 3, 0, -2, -3, -2, 4, 7, 4);
     }
 
     private static void addEnergyAntennae(PlayerModel<?> m) {
-        extra(m, m.head, 0, 0, -3, -6, 0, -1, -5, -1, 2, 6, 2);
-        extra(m, m.head, 0, 0, 3, -6, 0, -1, -5, -1, 2, 6, 2);
-        extra(m, m.body, 16, 16, 0, 7, -3, -3, -2, -1, 6, 4, 2);
+        extra(m, m.bipedHead, 0, 0, -3, -6, 0, -1, -5, -1, 2, 6, 2);
+        extra(m, m.bipedHead, 0, 0, 3, -6, 0, -1, -5, -1, 2, 6, 2);
+        extra(m, m.bipedBody, 16, 16, 0, 7, -3, -3, -2, -1, 6, 4, 2);
     }
 
     private static void addBallArmor(PlayerModel<?> m) {
-        extra(m, m.body, 16, 16, 0, 2, 2, -5, -2, 0, 10, 8, 5);
-        extra(m, m.body, 32, 0, 0, 9, 3, -4, 0, 0, 8, 7, 5);
-        extra(m, m.body, 32, 0, 0, 15, 4, -3, 0, 0, 6, 6, 4);
+        extra(m, m.bipedBody, 16, 16, 0, 2, 2, -5, -2, 0, 10, 8, 5);
+        extra(m, m.bipedBody, 32, 0, 0, 9, 3, -4, 0, 0, 8, 7, 5);
+        extra(m, m.bipedBody, 32, 0, 0, 15, 4, -3, 0, 0, 6, 6, 4);
     }
 
     private static void addUltimatePlates(PlayerModel<?> m) {
-        extra(m, m.body, 16, 16, -4, 2, 0, -2, -3, -2, 3, 6, 4);
-        extra(m, m.body, 16, 16, 4, 2, 0, -1, -3, -2, 3, 6, 4);
-        extra(m, m.head, 0, 0, 0, -6, 1, -2, -2, 1, 4, 3, 3);
+        extra(m, m.bipedBody, 16, 16, -4, 2, 0, -2, -3, -2, 3, 6, 4);
+        extra(m, m.bipedBody, 16, 16, 4, 2, 0, -1, -3, -2, 3, 6, 4);
+        extra(m, m.bipedHead, 0, 0, 0, -6, 1, -2, -2, 1, 4, 3, 3);
     }
 
     private static final class Appearance {
