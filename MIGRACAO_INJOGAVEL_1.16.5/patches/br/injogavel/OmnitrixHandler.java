@@ -233,10 +233,6 @@ public final class OmnitrixHandler {
                 effect(player, Effects.STRENGTH, 80, 1);
                 effect(player, Effects.FIRE_RESISTANCE, 80, 0);
                 break;
-            case "ultimate_ectonurite":
-                effect(player, Effects.INVISIBILITY, 80, 0);
-                effect(player, Effects.SLOW_FALLING, 80, 0);
-                break;
             default:
                 effect(player, Effects.RESISTANCE, 80, 0);
                 effect(player, Effects.STRENGTH, 80, 0);
