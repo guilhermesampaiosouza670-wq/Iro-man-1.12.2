@@ -122,7 +122,7 @@ public final class SuitPowerHandler {
         if (HACKING_COMPUTER_SUIT.equals(previous)) {
             ScoreObjective objective = scoreboard.getObjective(HACKING_OBJECTIVE);
             if (objective != null) {
-                scoreboard.getOrCreateScore(player.getScoreboardName(), objective).setScore(0);
+                scoreboard.getOrCreateScore(player.getScoreboardName(), objective).setScorePoints(0);
             }
         }
         if (HACKING_COMPUTER_SUIT.equals(current)) {
