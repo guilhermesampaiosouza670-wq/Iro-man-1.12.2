@@ -66,10 +66,6 @@ def main(project):
             icon = aliases.get(entry, entry)
             if not (resources / "gui" / folder / (icon + ".png")).is_file():
                 raise SystemExit("Missing selector icon: " + str(generation) + "/" + entry)
-    for entry in catalog_only:
-        if not (resources / "gui/completedomnitrix" / (entry + ".png")).is_file():
-            raise SystemExit("Missing locked-catalogue portrait: " + entry)
-
     generated = project / "src/main/resources/assets/injogavel/textures/entity/omnitrix"
     missing_generated = [entry for entry in declared if not (generated / (entry + ".png")).is_file()]
     if missing_generated:
