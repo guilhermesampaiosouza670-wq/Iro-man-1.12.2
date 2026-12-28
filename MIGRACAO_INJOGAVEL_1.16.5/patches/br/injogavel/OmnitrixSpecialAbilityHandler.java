@@ -107,9 +107,8 @@ public final class OmnitrixSpecialAbilityHandler {
                 buff(player, Effects.RESISTANCE, 160, 1);
                 tell(player, "Mobilidade elétrica estabilizada."); cooldown = 360; break;
             default:
-                buff(player, Effects.RESISTANCE, 180, 1 + tierBoost);
-                buff(player, Effects.SPEED, 180, 1);
-                tell(player, "Poder especial de suporte ativado."); cooldown = 360; break;
+                tell(player, "Esta forma ainda não possui um poder especial próprio portado. Nenhum poder genérico será aplicado.");
+                return;
         }
         data.putLong(COOLDOWN, now + cooldown);
     }

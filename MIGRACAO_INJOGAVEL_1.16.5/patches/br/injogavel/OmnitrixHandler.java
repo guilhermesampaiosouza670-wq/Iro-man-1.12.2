@@ -117,6 +117,10 @@ public final class OmnitrixHandler {
         Form[] forms = forms(generation);
         int index = Math.floorMod(data.getInt(INDEX), forms.length);
         Form selected = forms[index];
+        if (!hasGameplayProfile(selected.id)) {
+            tell(player, "Este DNA ainda não possui um conjunto de poderes próprio portado.");
+            return;
+        }
         data.putInt(GENERATION, generation);
         data.putString(ACTIVE_FORM, selected.id);
         int duration = generation == 0 ? 1200 : generation == 1 ? 1800 : 2400;
@@ -141,6 +145,23 @@ public final class OmnitrixHandler {
         for (Form form : RECALIBRATED) if (form.id.equals(id)) return form;
         for (Form form : ULTIMATRIX) if (form.id.equals(id)) return form;
         return null;
+    }
+
+    private static boolean hasGameplayProfile(String id) {
+        switch (id) {
+            case "pyronite": case "tetramand": case "kineceleran": case "petrosapien":
+            case "ectonurite": case "vulpimancer": case "galvanic_mechamorph": case "galvan":
+            case "lepidopterran": case "piscciss_volan": case "vaxasaurian": case "sonorosian":
+            case "polymorph": case "necrofriggian": case "aerophibian": case "crystalsapien":
+            case "florauna": case "nanomech": case "amperi": case "citrakayah":
+            case "ultimate_vaxasaurian": case "ultimate_necrofriggian":
+            case "ultimate_petorosapien": case "ultimate_pyronite": case "ultimate_ectonurite":
+            case "ultimate_sonorosian": case "ultimate_galvanic": case "ultimate_arburian":
+            case "ultimate_kineceleran": case "ultimate_florauna":
+                return true;
+            default:
+                return false;
+        }
     }
 
     private static void apply(ServerPlayerEntity player, Form form) {
@@ -234,8 +255,7 @@ public final class OmnitrixHandler {
                 effect(player, Effects.FIRE_RESISTANCE, 80, 0);
                 break;
             default:
-                effect(player, Effects.RESISTANCE, 80, 0);
-                effect(player, Effects.STRENGTH, 80, 0);
+                // Unknown DNA must never receive generic placeholder powers.
                 break;
         }
     }

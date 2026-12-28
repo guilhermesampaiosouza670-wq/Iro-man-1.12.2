@@ -81,6 +81,19 @@ def main(project):
     base_forms = sorted({entry for entry in declared if not entry.startswith("ultimate_")})
     ultimate_forms = sorted({entry for entry in declared if entry.startswith("ultimate_")})
     missing_base = sorted(set(portraits) - set(base_forms))
+    catalog_match = re.search(r"CATALOG_ONLY_IDS\\s*=\\s*\\{(.*?)\\};", screen, re.S)
+    if not catalog_match:
+        raise SystemExit("The full DNA portrait catalog is not declared in OmnitrixDnaScreen.")
+    catalog_only = re.findall(r'"([^"]+)"', catalog_match.group(1))
+    if len(catalog_only) != len(set(catalog_only)):
+        raise SystemExit("Duplicate entries exist in CATALOG_ONLY_IDS.")
+    if sorted(catalog_only) != missing_base:
+        raise SystemExit("The full DNA catalog does not exactly cover the portraits without playable forms.")
+    if 'locked ? "completedomnitrix"' not in screen:
+        raise SystemExit("Locked catalogue portraits are not using the original Completed Omnitrix artwork.")
+    for portrait in catalog_only:
+        if not (resources / "gui/completedomnitrix" / (portrait + ".png")).is_file():
+            raise SystemExit("Missing locked-catalogue portrait: " + portrait)
     texture_issues = []
     body_textures = resources / "models/ben"
     for portrait in portraits:
@@ -98,6 +111,8 @@ def main(project):
         "selectable_base_form_ids": base_forms,
         "portrait_entries_without_playable_base_form_count": len(missing_base),
         "portrait_entries_without_playable_base_form_ids": missing_base,
+        "catalogue_only_portrait_entries_visible_in_ultimatrix_count": len(catalog_only),
+        "catalogue_only_portrait_entries_visible_in_ultimatrix_ids": catalog_only,
         "registered_ultimate_profile_count": len(ultimate_forms),
         "registered_ultimate_profile_ids": ultimate_forms,
         "dna_options_by_controller": [len(entries) for entries in screen_ids],
@@ -106,6 +121,7 @@ def main(project):
         "notes": [
             "The 66 portrait entries can include alternate forms or variants; they are not asserted to be 66 distinct species.",
             "There are 20 selectable base forms and 10 registered Ultimate profile IDs in the current source.",
+            "All 66 original Completed Omnitrix portrait entries are now displayed in the Ultimatrix screen; 46 without a playable 1.16.5 profile are visibly locked and cannot be selected.",
             "A selector entry alone does not count as complete: original 3D rig, animations, passive powers and signature abilities must also be ported and tested.",
             "The current alien renderer uses PlayerModel with added cuboid anatomy; it is not a set of complete original alien rigs.",
             "The current code reuses player walk/run animation and adds procedural idle/wing motion; complete per-alien flight and transformation rigs remain open.",
@@ -125,6 +141,7 @@ def main(project):
         "- Entradas de retrato no Completed Omnitrix: **{}**.".format(len(portraits)),
         "- Formas-base selecionáveis hoje: **{}**.".format(len(base_forms)),
         "- Entradas de retrato sem perfil-base selecionável: **{}**.".format(len(missing_base)),
+        "- Retratos adicionais visíveis no catálogo do Ultimatrix, bloqueados até o porte: **{}**.".format(len(catalog_only)),
         "- IDs de perfis Ultimate registrados: **{}**.".format(len(ultimate_forms)),
         "- Opções por controlador: **{}**.".format(", ".join(map(str, (len(x) for x in screen_ids)))),
         "- Retratos com textura corporal correspondente: **{}/{}**.".format(len(portraits) - len(texture_issues), len(portraits)),
@@ -149,7 +166,8 @@ def main(project):
         "portrait_entries_without_base_profile": len(missing_base),
         "ultimate_profiles": len(ultimate_forms),
         "texture_misses": len(texture_issues),
-        "selector_sizes": [len(entries) for entries in screen_ids]
+        "selector_sizes": [len(entries) for entries in screen_ids],
+        "catalog_only_portraits": len(catalog_only)
     }, ensure_ascii=False))
 
 if __name__ == "__main__":
