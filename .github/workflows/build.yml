@@ -327,6 +327,17 @@ jobs:
           set -euo pipefail
           mkdir -p "$PROJECT_DIR/run"
           printf 'eula=true\n' > "$PROJECT_DIR/run/eula.txt"
+          cat > "$PROJECT_DIR/run/server.properties" <<'PROPERTIES'
+          motd=INJOGAVEL REBORN CI smoke test
+          level-name=world
+          server-port=25565
+          online-mode=false
+          enable-command-block=false
+          spawn-protection=0
+          max-players=2
+          view-distance=2
+          simulation-distance=2
+          PROPERTIES
           set +e
           timeout --signal=TERM --kill-after=15s 150s gradle -p "$PROJECT_DIR" runServer --no-daemon --stacktrace > server-smoke.log 2>&1
           result=$?
