@@ -8,7 +8,10 @@
 
 ## Funcionalidades integradas na migração
 - Três controladores Omnitrix (Protótipo, Recalibrado e Ultimatrix) com 10, 20 e 30 perfis de DNA por efeitos e atributos.
-- Controles R para seleção, G para ativação/reversão e V para o movimento especial da forma ativa.
+- Controles R para seleção, G para ativação/reversão, V para movimento especial e O para abrir a seleção visual de DNA.
+- HUD com retrato, forma selecionada, tempo de transformação e recarga.
+- Tela com 10, 20 ou 30 retratos selecionáveis, conforme a geração do controlador.
+- Partículas e som de ativação/reversão.
 - Movimentos especiais do Omnitrix executados no servidor e com recarga.
 - Os efeitos que o jogador possuía antes da transformação são salvos e restaurados ao reverter.
 - Fabricator Tier I–V com interface de 14 entradas, catálogo de receitas e consumo das quantidades reais de ingredientes.
@@ -18,7 +21,7 @@
 - As habilidades ativas aplicam efeitos ao próprio jogador; não incluem rotinas de ataque a entidades.
 
 ## Limitações conhecidas
-- As transformações Omnitrix ainda não alteram o modelo do jogador para um alien 3D animado; os recursos de origem não incluem rigs completos para todas as espécies.
+- A transformação ainda não altera o modelo do jogador para um alien 3D animado; os recursos de origem incluem retratos, mas não rigs/geometrias 3D completos.
 - Vários poderes legados e comandos arbitrários dependem dos sistemas antigos do LucraftCore e continuam sem porte.
 - As receitas usam materiais substitutos independentes; a progressão não é uma reprodução 1:1 dos mods 1.12.2.
 - A inicialização do servidor em CI é um smoke test, não substitui testes manuais de cliente, mundo local e multiplayer.

@@ -25,9 +25,12 @@ Os materiais antigos que dependiam de LucraftCore foram substituídos por itens 
 - Segure o controlador e pressione R para percorrer o DNA disponível.
 - Pressione G para transformar; pressione G novamente para reverter.
 - Pressione V para ativar o movimento especial da forma alienígena selecionada; cada família de DNA possui um efeito próprio, com recarga.
+- Pressione O para abrir a seleção visual de DNA; clique em um retrato para escolher a forma ou use R para percorrer a lista.
+- O HUD mostra retrato, geração do controlador, DNA ativo, tempo restante e recarga do poder especial.
+- Partículas e efeitos de som acompanham a transformação e a reversão.
 - A duração aumenta por geração e o retorno também ocorre automaticamente ao acabar o tempo.
 - Os perfis aplicam conjuntos de efeitos e atributos de jogo de acordo com a espécie selecionada.
-- Limitação visual importante: os recursos importados não incluem rigs e modelos 3D completos e consistentes para todos os aliens. Nesta Alpha, a transformação não substitui o modelo humano do jogador por um alien 3D animado.
+- Limitação visual importante: o pacote contém retratos 2D para seleção, mas não geometrias/rigs 3D completos e consistentes. A seleção e o HUD usam esses retratos; a transformação ainda não substitui o modelo humano do jogador por um alien 3D animado.
 
 ## Controles de armadura
 - R seleciona a habilidade compatível seguinte.

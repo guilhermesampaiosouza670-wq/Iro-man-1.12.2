@@ -15,6 +15,9 @@ omnitrix_special = (project / "src/main/java/br/injogavel/OmnitrixSpecialAbility
 omnitrix_restore = (project / "src/main/java/br/injogavel/OmnitrixEffectRestoreHandler.java").read_text(encoding="utf-8")
 key_bindings = (project / "src/main/java/br/injogavel/ClientKeyBindings.java").read_text(encoding="utf-8")
 ability_network = (project / "src/main/java/br/injogavel/AbilityNetwork.java").read_text(encoding="utf-8")
+hud_sync = (project / "src/main/java/br/injogavel/OmnitrixHudSyncHandler.java").read_text(encoding="utf-8")
+hud = (project / "src/main/java/br/injogavel/OmnitrixHud.java").read_text(encoding="utf-8")
+dna_screen = (project / "src/main/java/br/injogavel/OmnitrixDnaScreen.java").read_text(encoding="utf-8")
 suit_power = (project / "src/main/java/br/injogavel/SuitPowerHandler.java").read_text(encoding="utf-8")
 omnitrix_handler = (project / "src/main/java/br/injogavel/OmnitrixHandler.java").read_text(encoding="utf-8")
 key_bindings = (project / "src/main/java/br/injogavel/ClientKeyBindings.java").read_text(encoding="utf-8")
@@ -88,6 +91,16 @@ if "OmnitrixSpecialAbilityHandler.activate(player)" not in ability_network:
     raise SystemExit("Omnitrix special-ability packet is not connected to its server handler.")
 if "GLFW.GLFW_KEY_V" not in key_bindings or "AbilityNetwork.sendToServer(2)" not in key_bindings:
     raise SystemExit("Omnitrix V keybind is not registered and routed to the server.")
+if "GLFW.GLFW_KEY_O" not in key_bindings or "new OmnitrixDnaScreen()" not in key_bindings:
+    raise SystemExit("Omnitrix DNA selection key O is missing.")
+if "RenderGameOverlayEvent.Post" not in hud or "textures/gui/" not in hud:
+    raise SystemExit("Omnitrix portrait HUD is missing.")
+if "OmnitrixHudSyncHandler.tick" not in suit_power or "sendHudState" not in hud_sync:
+    raise SystemExit("Omnitrix HUD state is not synchronized from the server.")
+if "AbilityNetwork.sendToServer(100 + selected)" not in dna_screen:
+    raise SystemExit("DNA screen selection is not routed back to the server.")
+if "registerMessage(1, HudMessage.class" not in ability_network:
+    raise SystemExit("Omnitrix HUD server-to-client packet is not registered.")
 if "OmnitrixEffectRestoreHandler.toggle(player)" not in suit_power or "OmnitrixEffectRestoreHandler.afterTick" not in suit_power:
     raise SystemExit("Omnitrix potion-effect restoration is not connected to transform/revert and timeout.")
 if "OmnitrixHandler.activateOrRevert(player)" not in omnitrix_restore or "restore(player)" not in omnitrix_restore:
