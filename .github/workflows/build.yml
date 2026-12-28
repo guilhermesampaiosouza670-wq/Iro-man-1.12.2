@@ -1,11 +1,13 @@
-name: Build Iron Man Expansion Audio
+name: INJOGAVEL REBORN - Forge 1.16.5
 
 on:
-  workflow_dispatch:
   push:
-    paths:
-      - 'IronMan_Forge1122_Source_CORRIGIDO_PARA_BUILD.zip'
-      - '.github/workflows/build.yml'
+    branches:
+      - injogavel-reborn-1.16.5
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -13,47 +15,65 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Java 8
+      - name: Set up Temurin JDK 8
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '8'
 
-      - name: Set up Gradle 4.10.3
+      - name: Set up Gradle 7.3.3
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '4.10.3'
+          gradle-version: '7.3.3'
 
-      - name: Extract source archive
+      - name: Set up Python for resource validation
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Check migration source archive
         shell: bash
         run: |
           set -euo pipefail
+          SOURCE_ARCHIVE="INJOGAVEL_REBORN_FORGE_1.16.5_SOURCE_ATUALIZADO.zip"
+          if [[ ! -f "$SOURCE_ARCHIVE" ]]; then
+            echo "::error title=Source archive missing::The migration source ZIP is not committed at repository root. Upload INJOGAVEL_REBORN_FORGE_1.16.5_SOURCE_ATUALIZADO.zip to this branch, then push again."
+            exit 1
+          fi
           mkdir -p source_unpack
-          unzip -q IronMan_Forge1122_Source_CORRIGIDO_PARA_BUILD.zip -d source_unpack
-          test -f source_unpack/IronMan_Forge1122_Source_Ready/build.gradle
+          unzip -q "$SOURCE_ARCHIVE" -d source_unpack
+          PROJECT_DIR="source_unpack/INJOGAVEL_REBORN_1.16.5_SOURCE"
+          test -f "$PROJECT_DIR/build.gradle"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
-      - name: Build mod JAR
+      - name: Validate imported armor data and textures
+        run: python3 "$PROJECT_DIR/tools/validate_migration.py"
+
+      - name: Build Forge mod
         shell: bash
-        run: |
-          set -o pipefail
-          gradle -p source_unpack/IronMan_Forge1122_Source_Ready clean build --no-daemon --stacktrace 2>&1 | tee build.log
+        run: gradle -p "$PROJECT_DIR" clean build --no-daemon --stacktrace
 
       - name: Upload compiled JAR
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: IronMan-Expansion-Audio-1.12.2
-          path: source_unpack/IronMan_Forge1122_Source_Ready/build/libs/*.jar
+          name: INJOGAVEL-REBORN-Forge-1.16.5
+          path: source_unpack/INJOGAVEL_REBORN_1.16.5_SOURCE/build/libs/*.jar
           if-no-files-found: error
+          retention-days: 14
 
       - name: Upload build diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ironman-build-diagnostics
-          path: build.log
-          if-no-files-found: warn
+          name: injogavel-build-diagnostics
+          path: |
+            source_unpack/INJOGAVEL_REBORN_1.16.5_SOURCE/build/reports/**
+            source_unpack/INJOGAVEL_REBORN_1.16.5_SOURCE/build/tmp/**/compileJava/**
+          if-no-files-found: ignore
+          retention-days: 14
