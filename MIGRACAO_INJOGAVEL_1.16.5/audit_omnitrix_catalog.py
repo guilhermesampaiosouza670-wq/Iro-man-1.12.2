@@ -46,7 +46,7 @@ def method_body(source, signature):
 
 
 def switch_case_ids(source):
-    return set(re.findall(r'\\bcase\\s+"([^"]+)"\\s*:', source))
+    return set(re.findall(r'\bcase\s+"([^"]+)"\\s*:', source))
 
 
 def default_tail(source, switch_marker):
@@ -69,7 +69,7 @@ def default_tail(source, switch_marker):
     if end is None:
         raise SystemExit("Unclosed switch: " + switch_marker)
     switch_body = source[opening + 1:end]
-    parts = re.split(r"\\bdefault\\s*:", switch_body, maxsplit=1)
+    parts = re.split(r"\bdefault\s*:", switch_body, maxsplit=1)
     if len(parts) != 2:
         raise SystemExit("Switch has no explicit default branch: " + switch_marker)
     return parts[1]
