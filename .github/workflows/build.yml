@@ -78,7 +78,15 @@ jobs:
               "heroesexpansion:energy_absorption",
               "heroesexpansion:kinetic_energy_absorption",
               "speedsterheroes:water_running",
-              "lucraftcore:teleport"
+              "lucraftcore:teleport",
+              "heroesexpansion:x_ray",
+              "speedsterheroes:phasing",
+              "speedsterheroes:time_remnant",
+              "heroesexpansion:portal",
+              "speedsterheroes:dimension_breach",
+              "lucraftcore:size_change",
+              "lucraftcore:toggle_power",
+              "the-fifth-world:bonemeal_area"
           ]
           movement = [
               "lucraftcore:step_assist",
@@ -152,7 +160,8 @@ jobs:
           - Habilidades ativas controladas pelo servidor e protegidas por cooldown.
           - R: selecionar a próxima habilidade disponível.
           - G: ativar a habilidade selecionada.
-          - Voo alternável, campo de força, precisão, sentido-aranha, asas de teia, absorção de energia/cinética, mobilidade aquática e salto espacial.
+          - 17 habilidades ativas/utility: voo, campo de força, precisão, sentido-aranha, asas de teia, absorção de energia/cinética, mobilidade aquática, salto espacial, visão de ameaças, fase evasiva, rastro temporal, portais curtos, ampliação de força, alternância de poder e crescimento vegetal em área.
+          - Controladores Omnitrix Protótipo, Recalibrado e Ultimatrix com receitas progressivas de fabricação e 10, 20 e 30 perfis de DNA.
           - Escalada controlada em paredes e assistência de degrau quando o conjunto possui esses poderes.
           - Redução de empurrão e imunidade a efeitos negativos nas armaduras que declaram esses poderes.
 
