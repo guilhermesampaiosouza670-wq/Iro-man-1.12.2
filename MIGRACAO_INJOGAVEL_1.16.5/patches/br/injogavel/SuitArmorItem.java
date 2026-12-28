@@ -44,7 +44,7 @@ public final class SuitArmorItem extends ArmorItem {
 
     public SuitRegistry.SuitDefinition getSuit() { return suit; }
     public String getPart() { return part; }
-    public boolean isOpenable() { return metadata != null && metadata.openable; }
+    public boolean isOpenable() { return metadata != null && metadata.openable && metadata.openTexture != null; }
     public boolean hasGlowTexture() { return metadata != null && metadata.glow && metadata.glowTexture != null; }
     public String getGlowTexture(ItemStack stack) {
         if (metadata == null || !metadata.glow) return null;
