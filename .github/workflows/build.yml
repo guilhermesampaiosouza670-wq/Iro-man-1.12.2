@@ -119,7 +119,9 @@ jobs:
           ]
           event_based = [
               "lucraftcore:knockback_resistance",
-              "the-fifth-world:potion_immunity"
+              "the-fifth-world:potion_immunity",
+              "lucraftcore:command_on_gain",
+              "lucraftcore:command_on_lose"
           ]
 
           coverage = json.loads(coverage_path.read_text(encoding="utf-8"))
