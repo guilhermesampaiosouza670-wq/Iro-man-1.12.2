@@ -1,6 +1,6 @@
 package br.injogavel;
 
-import net.minecraft.client.entity.player.AbstractClientPlayerEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.model.BipedModel;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -19,14 +19,14 @@ public final class SuitArmorGlowRenderer {
 
     @SubscribeEvent
     public static void afterPlayerRender(RenderPlayerEvent.Post event) {
-        AbstractClientPlayerEntity player = event.getPlayer();
+        PlayerEntity player = event.getPlayer();
         renderPart(event, player, EquipmentSlotType.HEAD, 0.5F);
         renderPart(event, player, EquipmentSlotType.CHEST, 0.5F);
         renderPart(event, player, EquipmentSlotType.LEGS, 0.25F);
         renderPart(event, player, EquipmentSlotType.FEET, 0.5F);
     }
 
-    private static void renderPart(RenderPlayerEvent.Post event, AbstractClientPlayerEntity player,
+    private static void renderPart(RenderPlayerEvent.Post event, PlayerEntity player,
             EquipmentSlotType slot, float modelSize) {
         ItemStack stack = player.getItemStackFromSlot(slot);
         if (stack.isEmpty() || !(stack.getItem() instanceof SuitArmorItem)) return;
@@ -34,7 +34,7 @@ public final class SuitArmorGlowRenderer {
         String glowTexture = item.getGlowTexture(stack);
         if (glowTexture == null || glowTexture.isEmpty()) return;
 
-        BipedModel<AbstractClientPlayerEntity> model = new BipedModel<>(modelSize);
+        BipedModel<PlayerEntity> model = new BipedModel<>(modelSize);
         model.bipedHead.showModel = slot == EquipmentSlotType.HEAD;
         model.bipedBody.showModel = slot == EquipmentSlotType.CHEST || slot == EquipmentSlotType.LEGS;
         model.bipedRightArm.showModel = slot == EquipmentSlotType.CHEST;
