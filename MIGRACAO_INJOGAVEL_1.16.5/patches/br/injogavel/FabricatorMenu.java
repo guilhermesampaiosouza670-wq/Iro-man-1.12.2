@@ -11,7 +11,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public final class FabricatorMenu extends Container {
-    public static final int INPUT_SLOTS = 13;
+    public static final int INPUT_SLOTS = 14;
     private final Inventory input = new Inventory(INPUT_SLOTS);
     private final Inventory result = new Inventory(1);
     private final BlockPos position;
