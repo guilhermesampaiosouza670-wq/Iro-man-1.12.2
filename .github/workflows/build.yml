@@ -207,6 +207,12 @@ jobs:
               path.write_text(json.dumps(current, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
 
+      - name: Generate Fabricator tiers, recipes and pixel-art assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 MIGRACAO_INJOGAVEL_1.16.5/generate_fabricator_assets.py "$PROJECT_DIR"
+
       - name: Validate imported armor data and textures
         run: python3 "$PROJECT_DIR/tools/validate_migration.py"
 
