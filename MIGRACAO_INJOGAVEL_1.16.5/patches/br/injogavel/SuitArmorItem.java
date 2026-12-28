@@ -3,7 +3,7 @@ package br.injogavel;
 import java.util.Arrays;
 import java.util.Collections;
 import net.minecraft.client.renderer.entity.model.BipedModel;
-import net.minecraft.client.renderer.entity.model.ModelRenderer;
+import net.minecraft.client.renderer.model.ModelRenderer;
 import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import net.minecraft.entity.Entity;
@@ -88,22 +88,22 @@ public final class SuitArmorItem extends ArmorItem {
         }
 
         @Override
-        protected Iterable<ModelRenderer> headParts() {
-            return Collections.singletonList(bipedHead);
+        protected Iterable<ModelRenderer> getHeadParts() {
+            return Arrays.asList(bipedHead, bipedHeadwear);
         }
 
         @Override
-        protected Iterable<ModelRenderer> bodyParts() {
+        protected Iterable<ModelRenderer> getBodyParts() {
             return Arrays.asList(bipedBody, bipedRightArm, bipedLeftArm, bipedRightLeg, bipedLeftLeg);
         }
 
         @Override
-        public void renderToBuffer(MatrixStack matrices, IVertexBuilder buffer, int packedLight,
+        public void render(MatrixStack matrices, IVertexBuilder buffer, int packedLight,
                 int packedOverlay, float red, float green, float blue, float alpha) {
             matrices.push();
             matrices.translate(0.0D, 1.5D * (1.0D - scale), 0.0D);
             matrices.scale(scale, scale, scale);
-            super.renderToBuffer(matrices, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            super.render(matrices, buffer, packedLight, packedOverlay, red, green, blue, alpha);
             matrices.pop();
         }
     }
