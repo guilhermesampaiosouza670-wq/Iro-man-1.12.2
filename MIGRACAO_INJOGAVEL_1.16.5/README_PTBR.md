@@ -19,6 +19,11 @@
 
 Os materiais antigos que dependiam de LucraftCore foram substituídos por itens próprios e receitas novas com recursos vanilla. Esta é uma progressão independente e jogável, não uma reprodução 1:1 dos balanceamentos e itens externos originais.
 
+## Catálogo completo de DNA
+- O seletor do Ultimatrix exibe os 66 retratos originais encontrados no Completed Omnitrix.
+- As 30 entradas já implementadas continuam selecionáveis.
+- As outras 46 aparecem marcadas como **EM PORTE** e não podem ser ativadas até receberem perfil próprio de forma, poderes e animações. Elas não recebem poderes genéricos.
+
 ## Omnitrix
 - O Omnitrix Protótipo, o Recalibrado e o Ultimatrix são itens independentes, com 10, 20 e 30 perfis de DNA.
 - Os três controladores possuem receitas próprias em uma mesa de trabalho; as gerações superiores exigem o controlador anterior e componentes de tiers mais altos.

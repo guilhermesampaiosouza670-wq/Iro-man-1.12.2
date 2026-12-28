@@ -58,15 +58,17 @@ def main(project):
     if not alias_block:
         raise SystemExit("OmnitrixDnaScreen.iconFor was not found.")
     aliases = dict(re.findall(r'case\s+"([^"]+)"\s*:\s*return\s+"([^"]+)"', alias_block.group(1)))
-    folders = re.search(r'String folder\s*=\s*generation\s*==\s*0\s*\?\s*"([^"]+)"\s*:\s*"([^"]+)"', screen)
-    if not folders:
-        raise SystemExit("OmnitrixDnaScreen icon folder rule was not found.")
+    if 'String folder = locked ? "completedomnitrix"' not in screen:
+        raise SystemExit("Locked DNA entries are not routed to the original Completed Omnitrix portrait folder.")
     for generation, entries in enumerate(screen_ids):
-        folder = folders.group(1) if generation == 0 else folders.group(2)
+        folder = "prototype" if generation == 0 else "recal"
         for entry in entries:
             icon = aliases.get(entry, entry)
             if not (resources / "gui" / folder / (icon + ".png")).is_file():
                 raise SystemExit("Missing selector icon: " + str(generation) + "/" + entry)
+    for entry in catalog_only:
+        if not (resources / "gui/completedomnitrix" / (entry + ".png")).is_file():
+            raise SystemExit("Missing locked-catalogue portrait: " + entry)
 
     generated = project / "src/main/resources/assets/injogavel/textures/entity/omnitrix"
     missing_generated = [entry for entry in declared if not (generated / (entry + ".png")).is_file()]
@@ -81,7 +83,7 @@ def main(project):
     base_forms = sorted({entry for entry in declared if not entry.startswith("ultimate_")})
     ultimate_forms = sorted({entry for entry in declared if entry.startswith("ultimate_")})
     missing_base = sorted(set(portraits) - set(base_forms))
-    catalog_match = re.search(r"CATALOG_ONLY_IDS\\s*=\\s*\\{(.*?)\\};", screen, re.S)
+    catalog_match = re.search(r"CATALOG_ONLY_IDS\s*=\s*\{(.*?)\};", screen, re.S)
     if not catalog_match:
         raise SystemExit("The full DNA portrait catalog is not declared in OmnitrixDnaScreen.")
     catalog_only = re.findall(r'"([^"]+)"', catalog_match.group(1))

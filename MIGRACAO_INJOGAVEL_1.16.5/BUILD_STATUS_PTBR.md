@@ -24,6 +24,7 @@
 - Camada de renderização 3D modular integrada no cliente: substitui visualmente o corpo humano durante a transformação e acrescenta peças específicas por família de DNA; 30 atlas de textura são gerados automaticamente.
 - Estado de transformação sincronizado do servidor para o jogador e os clientes que acompanham a entidade.
 - Ainda não há 30 rigs orgânicos esculpidos nem animações esqueléticas exclusivas; o teste visual em cliente real permanece pendente.
+- O seletor do Ultimatrix exibe 66 retratos do Completed Omnitrix: 30 opções jogáveis no estado atual e 46 entradas bloqueadas, visíveis como pendentes de porte.
 - Vários poderes legados e comandos arbitrários dependem dos sistemas antigos do LucraftCore e continuam sem porte.
 - As receitas usam materiais substitutos independentes; a progressão não é uma reprodução 1:1 dos mods 1.12.2.
 - A inicialização do servidor em CI é um smoke test, não substitui testes manuais de cliente, mundo local e multiplayer.
