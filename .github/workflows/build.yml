@@ -62,6 +62,21 @@ jobs:
             cp "$file" "$PROJECT_DIR/src/main/java/br/injogavel/$(basename "$file")"
           done
           sed -i 's/\.tab(ItemGroup\.TAB_COMBAT)/.group(ItemGroup.COMBAT)/g' "$PROJECT_DIR/src/main/java/br/injogavel/SuitRegistry.java"
+          python3 - "$PROJECT_DIR/src/main/java/br/injogavel/SuitPowerHandler.java" <<'PY'
+          import pathlib, sys
+          path = pathlib.Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          old = '''            case "lucraftcore:strength":
+            case "lucraftcore:punch": return Effects.RESISTANCE;
+            case "lucraftcore:resistance": return Effects.RESISTANCE;'''
+          new = '''            case "lucraftcore:strength":
+            case "lucraftcore:punch": return Effects.STRENGTH;
+            case "lucraftcore:resistance": return Effects.RESISTANCE;'''
+          if source.count(old) != 1:
+              raise SystemExit("Could not safely locate the incorrect Strength/Punch passive mapping.")
+          path.write_text(source.replace(old, new, 1), encoding="utf-8")
+          print("Fixed Strength/Punch passives: attack power no longer maps to Resistance.")
+          PY
           python3 - "$PROJECT_DIR" <<'PY'
           import json, pathlib, sys
           root = pathlib.Path(sys.argv[1])
