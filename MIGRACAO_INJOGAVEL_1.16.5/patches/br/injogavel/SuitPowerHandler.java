@@ -131,7 +131,7 @@ public final class SuitPowerHandler {
                 objective = scoreboard.addObjective(HACKING_OBJECTIVE, ScoreCriteria.DUMMY,
                         new StringTextComponent(HACKING_OBJECTIVE), ScoreCriteria.RenderType.INTEGER);
             }
-            scoreboard.getOrCreateScore(player.getScoreboardName(), objective).setScore(0);
+            scoreboard.getOrCreateScore(player.getScoreboardName(), objective).setScorePoints(0);
         }
         data.putString(LIFECYCLE_SUIT, current);
     }
