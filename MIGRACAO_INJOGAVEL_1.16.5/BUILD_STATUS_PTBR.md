@@ -1,17 +1,25 @@
-# Status da migração INJOGAVEL REBORN — 1.16.5
+# CI do INJOGAVEL REBORN — Forge 1.16.5
 
-Verificações feitas no pacote-fonte local em 27/12/2026:
+## Configuração aplicada
+- GitHub Actions disparado em `push` na branch `injogavel-reborn-1.16.5`.
+- GitHub Actions disparado em `pull_request` para `main`.
+- Temurin JDK 8.
+- Gradle 7.3.3.
+- Validação do inventário e texturas antes do build.
+- Build Forge via `gradle clean build`.
+- Upload de `build/libs/*.jar` como artifact por 14 dias, somente após sucesso.
+- Upload de diagnósticos mesmo em falha.
 
-- 422 definições JSON de conjuntos analisadas.
-- 1.463 peças de armadura registradas e com IDs exclusivos.
-- 1.463 modelos de item presentes.
-- 1.887 arquivos JSON analisados sem erro de sintaxe.
-- 5.722 texturas incluídas no ZIP-fonte; referências de textura verificadas.
-- Registro Java dividido em 27 métodos menores para evitar o limite JVM de bytecode no inicializador estático.
-- `tools/validate_migration.py`: zero erros.
+## Execuções reais verificadas em 28/12/2026
+- Push run: https://github.com/guilhermesampaiosouza670-wq/Iro-man-1.12.2/actions/runs/52195265051 — **failure**.
+- Pull request run: https://github.com/guilhermesampaiosouza670-wq/Iro-man-1.12.2/actions/runs/52195276320 — **failure**.
 
-**Ainda não há JAR instalável.** Esta execução não tinha Gradle instalado, apenas Java 21 e não conseguiu acessar a rede para baixar Gradle/Forge. O Forge 1.16.5 exige toolchain JDK 8 segundo a documentação ForgeGradle. O código não foi compilado contra as bibliotecas reais, nem testado no cliente/servidor Minecraft.
+## Causa exata nos logs
+As etapas de checkout, configuração do Temurin JDK 8, instalação do Gradle 7.3.3 e setup do Python concluíram com sucesso.
+A etapa `Check migration source archive` falhou porque o arquivo `INJOGAVEL_REBORN_FORGE_1.16.5_SOURCE_ATUALIZADO.zip` **não está commitado na raiz desta branch**. Por isso, validação e compilação foram ignoradas; nenhum JAR foi gerado e nenhum artifact de mod foi publicado.
 
-A base atual registra armaduras e implementa uma camada inicial de poderes passivos vanilla. Poderes ativos, Omnitrix, voo especial, escalada/teia, HUD/animações e estação de fabricação Tier I–V continuam pendentes.
+## Ação necessária para destravar
+Enviar o arquivo `INJOGAVEL_REBORN_FORGE_1.16.5_SOURCE_ATUALIZADO.zip` (18.3 MB) à raiz da branch `injogavel-reborn-1.16.5` e fazer commit. O workflow já está preparado para extrair a pasta `INJOGAVEL_REBORN_1.16.5_SOURCE`, validar os recursos, compilar e publicar o JAR como artifact.
 
-O ZIP completo atualizado e o workflow de GitHub Actions estão no pacote-fonte local, mas o ZIP e os recursos binários ainda não foram carregados nesta branch. A branch principal permanece intacta.
+## Integridade
+Nenhuma função foi removida para forçar compilação. Nenhum JAR falso foi criado. O JAR só deve ser anunciado depois de o build completo terminar com sucesso.
