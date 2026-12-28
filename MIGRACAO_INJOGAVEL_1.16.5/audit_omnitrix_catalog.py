@@ -26,6 +26,54 @@ def arrays(java, field):
     return [re.findall(r'"([^"]+)"', part)
             for part in re.findall(r"\{([^{}]*)\}", match.group(1), re.S)]
 
+
+def method_body(source, signature):
+    start = source.find(signature)
+    if start < 0:
+        raise SystemExit("Missing Java method: " + signature)
+    opening = source.find("{", start)
+    if opening < 0:
+        raise SystemExit("Missing method body: " + signature)
+    depth = 0
+    for index in range(opening, len(source)):
+        if source[index] == "{":
+            depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return source[opening + 1:index]
+    raise SystemExit("Unclosed Java method: " + signature)
+
+
+def switch_case_ids(source):
+    return set(re.findall(r'\\bcase\\s+"([^"]+)"\\s*:', source))
+
+
+def default_tail(source, switch_marker):
+    start = source.find(switch_marker)
+    if start < 0:
+        raise SystemExit("Missing switch: " + switch_marker)
+    opening = source.find("{", start)
+    if opening < 0:
+        raise SystemExit("Missing switch body: " + switch_marker)
+    depth = 0
+    end = None
+    for index in range(opening, len(source)):
+        if source[index] == "{":
+            depth += 1
+        elif source[index] == "}":
+            depth -= 1
+            if depth == 0:
+                end = index
+                break
+    if end is None:
+        raise SystemExit("Unclosed switch: " + switch_marker)
+    switch_body = source[opening + 1:end]
+    parts = re.split(r"\\bdefault\\s*:", switch_body, maxsplit=1)
+    if len(parts) != 2:
+        raise SystemExit("Switch has no explicit default branch: " + switch_marker)
+    return parts[1]
+
 def main(project):
     project = Path(project)
     resources = project / "src/main/resources/assets/ben_ten/textures"
@@ -99,6 +147,45 @@ def main(project):
         if not any((body_textures / (candidate + ".png")).is_file() for candidate in candidates):
             texture_issues.append({"portrait": portrait, "candidates": candidates})
 
+
+    special_handler = (java / "OmnitrixSpecialAbilityHandler.java").read_text(encoding="utf-8")
+    guard_body = method_body(handler, "private static boolean hasGameplayProfile(String id)")
+    apply_body = method_body(handler, "private static void apply(ServerPlayerEntity player, Form form)")
+    special_body = method_body(special_handler, "public static void activate(ServerPlayerEntity player)")
+
+    guard_ids = switch_case_ids(guard_body)
+    apply_ids = switch_case_ids(apply_body)
+    special_ids = switch_case_ids(special_body)
+    missing_guard = sorted(declared_set - guard_ids)
+    missing_apply = sorted(declared_set - apply_ids)
+    missing_special = sorted(declared_set - special_ids)
+    if missing_guard or missing_apply or missing_special:
+        raise SystemExit(
+            "Omnitrix profiles lack explicit gameplay mappings: " +
+            json.dumps({
+                "profile_guard": missing_guard,
+                "transformation_effects": missing_apply,
+                "signature_ability": missing_special
+            }, ensure_ascii=False)
+        )
+
+    apply_default = default_tail(apply_body, "switch (form.id)")
+    if re.search(r"\\beffect\\s*\\(", apply_default):
+        raise SystemExit("Generic fallback effects are forbidden in OmnitrixHandler.apply().")
+    special_default = default_tail(special_body, "switch (form)")
+    if re.search(r"\\b(?:buff|dash|growPlants)\\s*\\(", special_default) or "return;" not in special_default:
+        raise SystemExit("Missing signature powers must stop safely; generic fallback powers are forbidden.")
+
+    power_audit = {
+        "registered_profiles": len(declared_set),
+        "profiles_with_explicit_gameplay_guard": len(declared_set - set(missing_guard)),
+        "profiles_with_explicit_transformation_effect_cases": len(declared_set - set(missing_apply)),
+        "profiles_with_explicit_signature_power_cases": len(declared_set - set(missing_special)),
+        "generic_fallback_effects_disabled": True,
+        "generic_fallback_signature_powers_disabled": True,
+        "note": "Static Java source coverage only; does not prove that effects are unique, balanced, animated, or visually tested in Minecraft."
+    }
+
     report = {
         "source": "Matterfall's Ben 10 Addon asset snapshot 1.5.42",
         "source_minecraft": "1.12.2",
@@ -113,6 +200,7 @@ def main(project):
         "catalogue_only_portrait_entries_visible_in_ultimatrix_ids": catalog_only,
         "registered_ultimate_profile_count": len(ultimate_forms),
         "registered_ultimate_profile_ids": ultimate_forms,
+        "profile_power_audit": power_audit,
         "dna_options_by_controller": [len(entries) for entries in screen_ids],
         "original_portrait_entries_without_body_texture_count": len(texture_issues),
         "original_portrait_entries_without_body_texture": texture_issues,
@@ -141,6 +229,8 @@ def main(project):
         "- Entradas de retrato sem perfil-base selecionável: **{}**.".format(len(missing_base)),
         "- Retratos adicionais visíveis no catálogo do Ultimatrix, bloqueados até o porte: **{}**.".format(len(catalog_only)),
         "- IDs de perfis Ultimate registrados: **{}**.".format(len(ultimate_forms)),
+        "- Perfis com mapeamento explícito de transformação/efeito/poder especial: **{}/{}/{} de {}**.".format(power_audit["profiles_with_explicit_gameplay_guard"], power_audit["profiles_with_explicit_transformation_effect_cases"], power_audit["profiles_with_explicit_signature_power_cases"], power_audit["registered_profiles"]),
+        "- Poderes genéricos de reserva: **desativados e validados pelo auditor**.",
         "- Opções por controlador: **{}**.".format(", ".join(map(str, (len(x) for x in screen_ids)))),
         "- Retratos com textura corporal correspondente: **{}/{}**.".format(len(portraits) - len(texture_issues), len(portraits)),
         "",
@@ -165,7 +255,8 @@ def main(project):
         "ultimate_profiles": len(ultimate_forms),
         "texture_misses": len(texture_issues),
         "selector_sizes": [len(entries) for entries in screen_ids],
-        "catalog_only_portraits": len(catalog_only)
+        "catalog_only_portraits": len(catalog_only),
+        "power_profile_audit": power_audit
     }, ensure_ascii=False))
 
 if __name__ == "__main__":
