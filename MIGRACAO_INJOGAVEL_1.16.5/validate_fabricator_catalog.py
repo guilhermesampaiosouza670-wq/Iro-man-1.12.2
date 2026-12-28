@@ -127,8 +127,17 @@ if "getActiveForm" not in alien_layer or "ModelRenderer" not in alien_layer or "
     raise SystemExit("Modular 3D alien render layer is incomplete.")
 if "textures/entity/omnitrix/" not in alien_layer or "addLayer(new OmnitrixAlienLayer" not in client_setup:
     raise SystemExit("Omnitrix 3D layer or its texture resource path is not registered.")
-if "setAllVisible(false)" not in render_events or "setAllVisible(true)" not in render_events:
-    raise SystemExit("Vanilla player model visibility is not toggled around an active transformation.")
+hidden_parts = (
+    "bipedHead.showModel = false", "bipedHeadwear.showModel = false",
+    "bipedBody.showModel = false", "bipedRightArm.showModel = false",
+    "bipedLeftArm.showModel = false", "bipedRightLeg.showModel = false",
+    "bipedLeftLeg.showModel = false"
+)
+restored_parts = tuple(part.replace(" = false", " = true") for part in hidden_parts)
+if not all(part in render_events for part in hidden_parts):
+    raise SystemExit("Vanilla player model is not hidden during transformation.")
+if not all(part in render_events for part in restored_parts):
+    raise SystemExit("Vanilla player model is not restored after transformation.")
 texture_dir = project / "src/main/resources/assets/injogavel/textures/entity/omnitrix"
 expected_textures = [
     "pyronite", "tetramand", "kineceleran", "petrosapien", "ectonurite",
