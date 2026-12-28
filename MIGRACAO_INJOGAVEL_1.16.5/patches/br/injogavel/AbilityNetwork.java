@@ -51,7 +51,7 @@ public final class AbilityNetwork {
                 if (message.action == 1) SuitPowerHandler.activateAbility(player);
                 if (message.action == 2) {
                     if (OmnitrixHandler.isHoldingController(player)) {
-                        OmnitrixHandler.specialAbility(player);
+                        OmnitrixSpecialAbilityHandler.activate(player);
                     } else {
                         player.sendStatusMessage(new net.minecraft.util.text.StringTextComponent(
                                 "§2[OMNITRIX] §fSegure um controlador para usar a habilidade especial."), true);
