@@ -110,7 +110,8 @@ jobs:
               "speedsterheroes:arm_vortex",
               "lucraftcore:set_punch",
               "heroesexpansion:freeze_breath",
-              "heroesexpansion:grab_entity"
+              "heroesexpansion:grab_entity",
+              "the-fifth-world:change_item"
           ]
           movement = [
               "lucraftcore:step_assist",
@@ -141,8 +142,10 @@ jobs:
               "INJOGAVEL REBORN implements passive, movement, defence, detection, "
               "utility, environmental and defensive abilities. Combat actions are "
               "not added in this non-combat build. Remaining arbitrary legacy commands, "
-              "command loops, item replacement, custom projectiles, AI, HUD and custom "
-              "animation systems are not executed or fully ported."
+              "command loops, most item replacement variants, custom projectiles, AI, HUD and custom "
+              "animation systems are not executed or fully ported. "
+              "the-fifth-world:change_item is implemented only for the original Infinity Gauntlet "
+              "stick-to-diamond conversion; the Tier III Magic superpower variant remains pending."
           )
           coverage_path.write_text(json.dumps(coverage, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
