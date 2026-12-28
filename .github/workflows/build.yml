@@ -230,7 +230,20 @@ jobs:
           cp MIGRACAO_INJOGAVEL_1.16.5/BUILD_STATUS_PTBR.md "$PROJECT_DIR/BUILD_STATUS_PTBR.md"
 
       - name: Validate imported armor data and textures
-        run: python3 "$PROJECT_DIR/tools/validate_migration.py"
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$PROJECT_DIR/tools/validate_migration.py" <<'PY'
+          import pathlib, sys
+          path = pathlib.Path(sys.argv[1])
+          source = path.read_text(encoding="utf-8")
+          old = '        namespace, path = value.split(":", 1)\n        texture = ASSETS / namespace / "textures" / f"{path}.png"\n'
+          new = '        namespace, path = value.split(":", 1)\n        if namespace == "minecraft":\n            continue  # Vanilla textures are supplied by the Minecraft client/server, not this mod.\n        texture = ASSETS / namespace / "textures" / f"{path}.png"\n'
+          if old not in source:
+              raise SystemExit("Expected texture-validation block was not found; refusing to patch blindly.")
+          path.write_text(source.replace(old, new, 1), encoding="utf-8")
+          PY
+          python3 "$PROJECT_DIR/tools/validate_migration.py"
 
       - name: Package expanded source snapshot for audit
         if: always()
