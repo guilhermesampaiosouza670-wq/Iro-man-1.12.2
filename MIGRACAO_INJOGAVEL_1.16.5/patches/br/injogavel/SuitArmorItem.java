@@ -1,6 +1,15 @@
 package br.injogavel;
 
+import java.util.Arrays;
+import java.util.Collections;
+import net.minecraft.client.renderer.entity.model.BipedModel;
+import net.minecraft.client.renderer.entity.model.ModelRenderer;
+import net.minecraft.client.util.math.MatrixStack;
+import com.mojang.blaze3d.vertex.IVertexBuilder;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.IArmorMaterial;
@@ -43,7 +52,62 @@ public final class SuitArmorItem extends ArmorItem {
                 && metadata.glowOpenTexture != null) return metadata.glowOpenTexture;
         return metadata.glowTexture;
     }
-    public float getOriginalModelScale() { return metadata == null ? 1.0F : metadata.modelScale; }
+    public float getOriginalModelScale() { return metadata == null || metadata.modelScale == null ? 1.0F : metadata.modelScale; }
+
+    @Override
+    @OnlyIn(Dist.CLIENT)
+    @SuppressWarnings("unchecked")
+    public <A extends BipedModel<?>> A getArmorModel(LivingEntity entityLiving, ItemStack itemStack,
+            EquipmentSlotType armorSlot, A defaultModel) {
+        float scale = getOriginalModelScale();
+        if (Math.abs(scale - 1.0F) < 0.0001F) return null;
+        return (A) new ScaledArmorModel((BipedModel<?>) defaultModel, scale);
+    }
+
+    @OnlyIn(Dist.CLIENT)
+    private static final class ScaledArmorModel<T extends LivingEntity> extends BipedModel<T> {
+        private final float scale;
+
+        @SuppressWarnings("unchecked")
+        ScaledArmorModel(BipedModel<?> original, float scale) {
+            super(0.0F);
+            this.scale = Math.max(0.0F, Math.min(4.0F, scale));
+            this.bipedHead = original.bipedHead;
+            this.bipedHeadwear = original.bipedHeadwear;
+            this.bipedBody = original.bipedBody;
+            this.bipedRightArm = original.bipedRightArm;
+            this.bipedLeftArm = original.bipedLeftArm;
+            this.bipedRightLeg = original.bipedRightLeg;
+            this.bipedLeftLeg = original.bipedLeftLeg;
+            this.isChild = original.isChild;
+            this.isSneak = original.isSneak;
+            this.isSitting = original.isSitting;
+            this.swingProgress = original.swingProgress;
+            this.rightArmPose = original.rightArmPose;
+            this.leftArmPose = original.leftArmPose;
+        }
+
+        @Override
+        protected Iterable<ModelRenderer> headParts() {
+            return Collections.singletonList(bipedHead);
+        }
+
+        @Override
+        protected Iterable<ModelRenderer> bodyParts() {
+            return Arrays.asList(bipedBody, bipedRightArm, bipedLeftArm, bipedRightLeg, bipedLeftLeg);
+        }
+
+        @Override
+        public void renderToBuffer(MatrixStack matrices, IVertexBuilder buffer, int packedLight,
+                int packedOverlay, float red, float green, float blue, float alpha) {
+            matrices.push();
+            matrices.translate(0.0D, 1.5D * (1.0D - scale), 0.0D);
+            matrices.scale(scale, scale, scale);
+            super.renderToBuffer(matrices, buffer, packedLight, packedOverlay, red, green, blue, alpha);
+            matrices.pop();
+        }
+    }
+
     public static boolean isHelmetOpen(ItemStack stack) {
         return stack != null && stack.hasTag() && stack.getTag().getBoolean(OPEN_TAG);
     }
