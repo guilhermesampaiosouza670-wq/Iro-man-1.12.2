@@ -45,6 +45,14 @@ public final class OmnitrixAlienLayer extends LayerRenderer<AbstractClientPlayer
             appearance.wings[0].rotateAngleZ = -0.32F - flap;
             appearance.wings[1].rotateAngleZ = 0.32F + flap;
         }
+        if (appearance.movingTail != null) {
+            float sway = MathHelper.sin(ageInTicks * 0.16F) * 0.24F;
+            for (int i = 0; i < appearance.movingTail.length; i++) {
+                ModelRenderer segment = appearance.movingTail[i];
+                segment.rotateAngleY = sway * (i % 2 == 0 ? 1.0F : -1.25F);
+                segment.rotateAngleX = MathHelper.sin(ageInTicks * 0.11F + i * 0.6F) * 0.045F;
+            }
+        }
 
         matrices.push();
         matrices.scale(appearance.scaleX, appearance.scaleY, appearance.scaleZ);
@@ -86,13 +94,20 @@ public final class OmnitrixAlienLayer extends LayerRenderer<AbstractClientPlayer
         if (base.equals("kineceleran") || base.equals("citrakayah")) addSpeedCrest(model);
         if (base.equals("petrosapien") || base.equals("crystalsapien")) addCrystalArmor(model);
         if (base.equals("ectonurite") || base.equals("necrofriggian")) addSpectralHood(model);
-        if (base.equals("vulpimancer")) addBeastEarsAndMuzzle(model);
+        if (base.equals("vulpimancer")) {
+            addBeastEarsAndMuzzle(model);
+            addBeastClaws(model);
+        }
         if (base.equals("galvanic_mechamorph")) addTechCrest(model);
         if (base.equals("galvan")) addGalvanHead(model);
         ModelRenderer[] wings = null;
-        if (base.equals("lepidopterran") || base.equals("aerophibian")) wings = addWings(model);
+        if (base.equals("lepidopterran") || base.equals("aerophibian") || base.equals("necrofriggian")) {
+            wings = addWings(model);
+        }
+        ModelRenderer[] movingTail = null;
+        if (base.equals("vaxasaurian")) movingTail = addDinosaurArmorAndTail(model);
+        if (base.equals("kineceleran") || base.equals("citrakayah")) movingTail = addSpeedTail(model);
         if (base.equals("piscciss_volan")) addAquaticFins(model);
-        if (base.equals("vaxasaurian")) addDinosaurArmorAndTail(model);
         if (base.equals("sonorosian")) addSoundDiscs(model);
         if (base.equals("polymorph")) addGelRidges(model);
         if (base.equals("florauna")) addLeafCrown(model);
@@ -103,7 +118,7 @@ public final class OmnitrixAlienLayer extends LayerRenderer<AbstractClientPlayer
         String textureName = form;
         ResourceLocation texture = new ResourceLocation(InjogavelMod.MODID,
                 "textures/entity/omnitrix/" + textureName + ".png");
-        return new Appearance(model, texture, sx, sy, sz, wings);
+        return new Appearance(model, texture, sx, sy, sz, wings, movingTail);
     }
 
     private static String baseForm(String form) {
@@ -196,11 +211,27 @@ public final class OmnitrixAlienLayer extends LayerRenderer<AbstractClientPlayer
         extra(m, m.bipedBody, 32, 0, 0, 11, 7, -3, -1, 0, 6, 2, 7);
     }
 
-    private static void addDinosaurArmorAndTail(PlayerModel<?> m) {
+    private static ModelRenderer[] addDinosaurArmorAndTail(PlayerModel<?> m) {
         extra(m, m.bipedBody, 16, 16, 0, 1, 2, -4, -1, 0, 8, 6, 5);
-        extra(m, m.bipedBody, 32, 0, 0, 11, 2, -3, -1, 0, 6, 6, 5);
-        extra(m, m.bipedBody, 32, 0, 0, 15, 4, -2, -1, 0, 4, 7, 4);
-        extra(m, m.bipedBody, 32, 0, 0, 19, 6, -1, -1, 0, 2, 7, 3);
+        extra(m, m.bipedBody, 32, 0, -4, 4, 1, -3, -1, 0, 6, 5, 5);
+        ModelRenderer base = extra(m, m.bipedBody, 32, 0, 0, 10, 4, -3, -1, 0, 6, 5, 5);
+        ModelRenderer middle = extra(m, base, 32, 0, 0, 4, 4, -2.5F, -1, 0, 5, 5, 5);
+        ModelRenderer tip = extra(m, middle, 32, 0, 0, 4, 4, -1.5F, -1, 0, 3, 5, 4);
+        return new ModelRenderer[] { base, middle, tip };
+    }
+
+    private static ModelRenderer[] addSpeedTail(PlayerModel<?> m) {
+        ModelRenderer base = extra(m, m.bipedBody, 32, 0, 0, 8, 2, -1.5F, 0, 0, 3, 4, 4);
+        ModelRenderer middle = extra(m, base, 32, 0, 0, 3, 3, -1.0F, 0, 0, 2, 4, 4);
+        ModelRenderer tip = extra(m, middle, 32, 0, 0, 3, 3, -0.5F, 0, 0, 1, 4, 3);
+        return new ModelRenderer[] { base, middle, tip };
+    }
+
+    private static void addBeastClaws(PlayerModel<?> m) {
+        extra(m, m.bipedRightArm, 40, 16, 0, 9, -1, -1, 0, -2, 2, 2, 3);
+        extra(m, m.bipedLeftArm, 40, 16, 0, 9, -1, -1, 0, -2, 2, 2, 3);
+        extra(m, m.bipedRightLeg, 40, 16, 0, 11, -1, -1, 0, -2, 2, 2, 3);
+        extra(m, m.bipedLeftLeg, 40, 16, 0, 11, -1, -1, 0, -2, 2, 2, 3);
     }
 
     private static void addSoundDiscs(PlayerModel<?> m) {
@@ -245,14 +276,16 @@ public final class OmnitrixAlienLayer extends LayerRenderer<AbstractClientPlayer
         private final ResourceLocation texture;
         private final float scaleX, scaleY, scaleZ;
         private final ModelRenderer[] wings;
+        private final ModelRenderer[] movingTail;
         private Appearance(PlayerModel<AbstractClientPlayerEntity> model, ResourceLocation texture,
-                float scaleX, float scaleY, float scaleZ, ModelRenderer[] wings) {
+                float scaleX, float scaleY, float scaleZ, ModelRenderer[] wings, ModelRenderer[] movingTail) {
             this.model = model;
             this.texture = texture;
             this.scaleX = scaleX;
             this.scaleY = scaleY;
             this.scaleZ = scaleZ;
             this.wings = wings;
+            this.movingTail = movingTail;
         }
     }
 }
