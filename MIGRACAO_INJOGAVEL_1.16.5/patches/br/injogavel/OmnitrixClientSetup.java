@@ -14,7 +14,7 @@ public final class OmnitrixClientSetup {
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
-            for (PlayerRenderer renderer : Minecraft.getInstance().getEntityRenderDispatcher().getSkinMap().values()) {
+            for (PlayerRenderer renderer : Minecraft.getInstance().getRenderManager().getSkinMap().values()) {
                 renderer.addLayer(new OmnitrixAlienLayer(renderer));
             }
         });

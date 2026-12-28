@@ -32,21 +32,32 @@ public final class OmnitrixAlienLayer extends LayerRenderer<AbstractClientPlayer
 
         Appearance appearance = APPEARANCES.computeIfAbsent(form, OmnitrixAlienLayer::createAppearance);
         PlayerModel<AbstractClientPlayerEntity> model = appearance.model;
-        model.setAllVisible(true);
-        model.prepareMobModel(player, limbSwing, limbSwingAmount, partialTicks);
-        model.setupAnim(player, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        setPartsVisible(model, true);
+        model.setLivingAnimations(player, limbSwing, limbSwingAmount, partialTicks);
+        model.setRotationAngles(player, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
 
         matrices.push();
         matrices.scale(appearance.scaleX, appearance.scaleY, appearance.scaleZ);
         IVertexBuilder vertex = buffers.getBuffer(RenderType.getEntityCutoutNoCull(appearance.texture));
-        model.renderToBuffer(matrices, vertex, packedLight, OverlayTexture.NO_OVERLAY,
+        model.render(matrices, vertex, packedLight, OverlayTexture.NO_OVERLAY,
                 1.0F, 1.0F, 1.0F, 1.0F);
         matrices.pop();
     }
 
+
+    private static void setPartsVisible(PlayerModel<?> model, boolean visible) {
+        model.bipedHead.showModel = visible;
+        model.bipedHeadwear.showModel = visible;
+        model.bipedBody.showModel = visible;
+        model.bipedRightArm.showModel = visible;
+        model.bipedLeftArm.showModel = visible;
+        model.bipedRightLeg.showModel = visible;
+        model.bipedLeftLeg.showModel = visible;
+    }
+
     private static Appearance createAppearance(String form) {
         PlayerModel<AbstractClientPlayerEntity> model = new PlayerModel<>(0.0F, false);
-        model.setAllVisible(true);
+        setPartsVisible(model, true);
         String base = baseForm(form);
 
         // Broad body proportions are adjusted per family before adding distinctive anatomy.
@@ -96,20 +107,20 @@ public final class OmnitrixAlienLayer extends LayerRenderer<AbstractClientPlayer
             int u, int v, float px, float py, float pz,
             float x, float y, float z, int w, int h, int d) {
         ModelRenderer part = new ModelRenderer(model, u, v);
-        part.setPos(px, py, pz);
+        part.setRotationPoint(px, py, pz);
         part.addBox(x, y, z, w, h, d);
         parent.addChild(part);
         return part;
     }
 
     private static void addFourArms(PlayerModel<?> m) {
-        extra(m, m.body, 40, 16, -5.0F, 5.0F, 0.0F, -2.0F, -1.0F, -2.0F, 4, 9, 4);
+        extra(m, m.bipedBody, 40, 16, -5.0F, 5.0F, 0.0F, -2.0F, -1.0F, -2.0F, 4, 9, 4);
         extra(m, m.body, 40, 16, 5.0F, 5.0F, 0.0F, -2.0F, -1.0F, -2.0F, 4, 9, 4);
         extra(m, m.body, 16, 16, 0.0F, 1.5F, 0.0F, -5.0F, -1.0F, -2.5F, 10, 5, 5);
     }
 
     private static void addCrownAndShoulderSpines(PlayerModel<?> m, float s) {
-        extra(m, m.head, 0, 0, 0, -6, -3, -1, -4, -1, 2, 5, 2);
+        extra(m, m.bipedHead, 0, 0, 0, -6, -3, -1, -4, -1, 2, 5, 2);
         extra(m, m.head, 0, 0, -3, -5, -1, -1, -3, -1, 2, 4, 2);
         extra(m, m.head, 0, 0, 3, -5, -1, -1, -3, -1, 2, 4, 2);
         extra(m, m.body, 16, 16, -4, 1, 0, -3, -3, -2, 3, 5, 4);

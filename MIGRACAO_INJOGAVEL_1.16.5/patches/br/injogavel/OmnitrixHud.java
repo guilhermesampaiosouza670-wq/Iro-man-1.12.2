@@ -39,6 +39,18 @@ public final class OmnitrixHud {
         return state == null || state.ticksRemaining <= 0 ? "" : state.formId;
     }
 
+    public static int getGeneration() {
+        Minecraft mc = Minecraft.getInstance();
+        HudState state = mc.player == null ? null : STATES.get(mc.player.getUniqueID());
+        return state == null ? 0 : state.generation;
+    }
+
+    public static int getIndex() {
+        Minecraft mc = Minecraft.getInstance();
+        HudState state = mc.player == null ? null : STATES.get(mc.player.getUniqueID());
+        return state == null ? 0 : state.index;
+    }
+
     private static final class HudState {
         private final int generation;
         private final int index;

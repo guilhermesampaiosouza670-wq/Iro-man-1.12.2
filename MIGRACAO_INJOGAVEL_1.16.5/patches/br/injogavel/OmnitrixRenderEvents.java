@@ -15,11 +15,24 @@ public final class OmnitrixRenderEvents {
     public static void onPlayerRenderPre(RenderPlayerEvent.Pre event) {
         if (!OmnitrixHud.isTransformed(event.getPlayer().getUniqueID())) return;
         PlayerModel<?> model = event.getRenderer().getEntityModel();
-        model.setAllVisible(false);
+        model.bipedHead.showModel = false;
+        model.bipedHeadwear.showModel = false;
+        model.bipedBody.showModel = false;
+        model.bipedRightArm.showModel = false;
+        model.bipedLeftArm.showModel = false;
+        model.bipedRightLeg.showModel = false;
+        model.bipedLeftLeg.showModel = false;
     }
     @SubscribeEvent
     public static void onPlayerRenderPost(RenderPlayerEvent.Post event) {
         if (!OmnitrixHud.isTransformed(event.getPlayer().getUniqueID())) return;
-        event.getRenderer().getEntityModel().setAllVisible(true);
+        PlayerModel<?> model = event.getRenderer().getEntityModel();
+        model.bipedHead.showModel = true;
+        model.bipedHeadwear.showModel = true;
+        model.bipedBody.showModel = true;
+        model.bipedRightArm.showModel = true;
+        model.bipedLeftArm.showModel = true;
+        model.bipedRightLeg.showModel = true;
+        model.bipedLeftLeg.showModel = true;
     }
 }
