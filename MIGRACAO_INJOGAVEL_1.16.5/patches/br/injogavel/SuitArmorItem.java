@@ -4,7 +4,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import net.minecraft.client.renderer.entity.model.BipedModel;
 import net.minecraft.client.renderer.entity.model.ModelRenderer;
-import net.minecraft.client.util.math.MatrixStack;
+import com.mojang.blaze3d.matrix.MatrixStack;
 import com.mojang.blaze3d.vertex.IVertexBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -52,7 +52,7 @@ public final class SuitArmorItem extends ArmorItem {
                 && metadata.glowOpenTexture != null) return metadata.glowOpenTexture;
         return metadata.glowTexture;
     }
-    public float getOriginalModelScale() { return metadata == null || metadata.modelScale == null ? 1.0F : metadata.modelScale; }
+    public float getOriginalModelScale() { return metadata == null ? 1.0F : metadata.modelScale; }
 
     @Override
     @OnlyIn(Dist.CLIENT)
