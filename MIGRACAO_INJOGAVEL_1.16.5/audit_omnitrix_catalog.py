@@ -176,6 +176,20 @@ def main(project):
     if re.search(r"\b(?:buff|dash|growPlants)\s*\(", special_default) or "return;" not in special_default:
         raise SystemExit("Missing signature powers must stop safely; generic fallback powers are forbidden.")
 
+    flight_body = method_body(handler, "private static boolean hasFlight(String id)")
+    flight_ids = switch_case_ids(flight_body)
+    required_flight = {
+        "lepidopterran", "necrofriggian", "aerophibian",
+        "ultimate_necrofriggian", "ultimate_ectonurite"
+    }
+    missing_flight = sorted(required_flight - flight_ids)
+    revert_body = method_body(handler, "private static void revert(ServerPlayerEntity player, String message)")
+    if missing_flight or "restoreFlightState(player, data);" not in revert_body:
+        raise SystemExit(
+            "Omnitrix flight profiles or flight-state restoration are incomplete: " +
+            json.dumps({"missing_flight_profiles": missing_flight}, ensure_ascii=False)
+        )
+
     power_audit = {
         "registered_profiles": len(declared_set),
         "profiles_with_explicit_gameplay_guard": len(declared_set - set(missing_guard)),
@@ -183,6 +197,8 @@ def main(project):
         "profiles_with_explicit_signature_power_cases": len(declared_set - set(missing_special)),
         "generic_fallback_effects_disabled": True,
         "generic_fallback_signature_powers_disabled": True,
+        "true_flight_profiles": len(required_flight) - len(missing_flight),
+        "flight_state_restored_on_revert": True,
         "note": "Static Java source coverage only; does not prove that effects are unique, balanced, animated, or visually tested in Minecraft."
     }
 
