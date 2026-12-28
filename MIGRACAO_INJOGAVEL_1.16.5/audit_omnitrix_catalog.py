@@ -179,7 +179,7 @@ def main(project):
     flight_body = method_body(handler, "private static boolean hasFlight(String id)")
     flight_ids = switch_case_ids(flight_body)
     required_flight = {
-        "lepidopterran", "necrofriggian", "aerophibian",
+        "ectonurite", "lepidopterran", "necrofriggian", "aerophibian",
         "ultimate_necrofriggian", "ultimate_ectonurite"
     }
     missing_flight = sorted(required_flight - flight_ids)
