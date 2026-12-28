@@ -17,6 +17,9 @@ public final class OmnitrixHandler {
     private static final String GENERATION = "injogavel_omnitrix_generation";
     private static final String ACTIVE_FORM = "injogavel_omnitrix_active_form";
     private static final String END_TIME = "injogavel_omnitrix_end_time";
+    private static final String FLIGHT_SNAPSHOT_VALID = "injogavel_omnitrix_flight_snapshot_valid";
+    private static final String FLIGHT_PREVIOUS_ALLOW = "injogavel_omnitrix_flight_previous_allow";
+    private static final String FLIGHT_PREVIOUS_FLYING = "injogavel_omnitrix_flight_previous_flying";
 
     private static final Form[] PROTOTYPE = {
         new Form("pyronite", "Chama", "pyronite"),
@@ -122,6 +125,7 @@ public final class OmnitrixHandler {
             return;
         }
         data.putInt(GENERATION, generation);
+        if (hasFlight(selected.id)) captureFlightState(player, data);
         data.putString(ACTIVE_FORM, selected.id);
         int duration = generation == 0 ? 1200 : generation == 1 ? 1800 : 2400;
         data.putLong(END_TIME, player.world.getGameTime() + duration);
@@ -137,7 +141,10 @@ public final class OmnitrixHandler {
             return;
         }
         Form form = findForm(data.getString(ACTIVE_FORM));
-        if (form != null) apply(player, form);
+        if (form != null) {
+            if (hasFlight(form.id)) enableFlight(player);
+            apply(player, form);
+        }
     }
 
     private static Form findForm(String id) {
@@ -162,6 +169,44 @@ public final class OmnitrixHandler {
             default:
                 return false;
         }
+    }
+
+    private static boolean hasFlight(String id) {
+        switch (id) {
+            case "lepidopterran":
+            case "necrofriggian":
+            case "aerophibian":
+            case "ultimate_necrofriggian":
+            case "ultimate_ectonurite":
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    private static void captureFlightState(ServerPlayerEntity player, CompoundNBT data) {
+        if (data.getBoolean(FLIGHT_SNAPSHOT_VALID)) return;
+        data.putBoolean(FLIGHT_PREVIOUS_ALLOW, player.abilities.allowFlying);
+        data.putBoolean(FLIGHT_PREVIOUS_FLYING, player.abilities.isFlying);
+        data.putBoolean(FLIGHT_SNAPSHOT_VALID, true);
+    }
+
+    private static void enableFlight(ServerPlayerEntity player) {
+        if (!player.abilities.allowFlying) {
+            player.abilities.allowFlying = true;
+            player.sendPlayerAbilities();
+        }
+    }
+
+    private static void restoreFlightState(ServerPlayerEntity player, CompoundNBT data) {
+        if (!data.getBoolean(FLIGHT_SNAPSHOT_VALID)) return;
+        boolean allow = data.getBoolean(FLIGHT_PREVIOUS_ALLOW) || player.isCreative() || player.isSpectator();
+        player.abilities.allowFlying = allow;
+        player.abilities.isFlying = allow && data.getBoolean(FLIGHT_PREVIOUS_FLYING);
+        player.sendPlayerAbilities();
+        data.remove(FLIGHT_SNAPSHOT_VALID);
+        data.remove(FLIGHT_PREVIOUS_ALLOW);
+        data.remove(FLIGHT_PREVIOUS_FLYING);
     }
 
     private static void apply(ServerPlayerEntity player, Form form) {
@@ -266,6 +311,7 @@ public final class OmnitrixHandler {
 
     private static void revert(ServerPlayerEntity player, String message) {
         CompoundNBT data = player.getPersistentData();
+        restoreFlightState(player, data);
         String formId = data.getString(ACTIVE_FORM);
         Form form = findForm(formId);
         if (form != null) {
@@ -316,3 +362,4 @@ public final class OmnitrixHandler {
         }
     }
 }
+
