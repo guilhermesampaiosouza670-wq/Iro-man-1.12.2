@@ -57,9 +57,10 @@ jobs:
           set -euo pipefail
           PATCH_DIR="MIGRACAO_INJOGAVEL_1.16.5/patches/br/injogavel"
           test -f "$PATCH_DIR/LegacyArmorMaterial.java"
-          test -f "$PATCH_DIR/SuitPowerHandler.java"
-          cp "$PATCH_DIR/LegacyArmorMaterial.java" "$PROJECT_DIR/src/main/java/br/injogavel/LegacyArmorMaterial.java"
-          cp "$PATCH_DIR/SuitPowerHandler.java" "$PROJECT_DIR/src/main/java/br/injogavel/SuitPowerHandler.java"
+          mkdir -p "$PROJECT_DIR/src/main/java/br/injogavel"
+          find "$PATCH_DIR" -maxdepth 1 -type f -name '*.java' -print0 | while IFS= read -r -d '' file; do
+            cp "$file" "$PROJECT_DIR/src/main/java/br/injogavel/$(basename "$file")"
+          done
           sed -i 's/\.tab(ItemGroup\.TAB_COMBAT)/.group(ItemGroup.COMBAT)/g' "$PROJECT_DIR/src/main/java/br/injogavel/SuitRegistry.java"
 
       - name: Validate imported armor data and textures
