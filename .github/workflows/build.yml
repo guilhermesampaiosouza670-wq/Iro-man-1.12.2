@@ -213,6 +213,13 @@ jobs:
           set -euo pipefail
           python3 MIGRACAO_INJOGAVEL_1.16.5/generate_fabricator_assets.py "$PROJECT_DIR"
 
+      - name: Copy updated migration guides into build
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp MIGRACAO_INJOGAVEL_1.16.5/README_PTBR.md "$PROJECT_DIR/README_PTBR.md"
+          cp MIGRACAO_INJOGAVEL_1.16.5/BUILD_STATUS_PTBR.md "$PROJECT_DIR/BUILD_STATUS_PTBR.md"
+
       - name: Validate imported armor data and textures
         run: python3 "$PROJECT_DIR/tools/validate_migration.py"
 
