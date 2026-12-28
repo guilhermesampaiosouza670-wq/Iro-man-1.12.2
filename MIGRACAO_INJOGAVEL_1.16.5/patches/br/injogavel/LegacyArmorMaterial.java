@@ -41,7 +41,7 @@ public final class LegacyArmorMaterial implements IArmorMaterial {
 
     @Override
     public SoundEvent getSoundEvent() {
-        return SoundEvents.ITEM_ARMOR_EQUIP_IRON;
+        return SuitPartMetadata.equipSound(name);
     }
 
     @Override
