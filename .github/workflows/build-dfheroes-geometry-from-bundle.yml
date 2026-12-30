@@ -71,6 +71,42 @@ jobs:
           fi
           ls -lah "$GITHUB_WORKSPACE/dfheroes-jars" || true
 
+      - name: Assemble complete installation package
+        if: success()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$GITHUB_WORKSPACE/complete-package/addonpacks" "$GITHUB_WORKSPACE/complete-package/mods" "$GITHUB_WORKSPACE/complete-package/docs"
+          cp "$GITHUB_WORKSPACE"/dfheroes-jars/*.jar "$GITHUB_WORKSPACE/complete-package/mods/"
+          ADDONPACK="$(find "$RUNNER_TEMP/dfheroes-bundle" -type f -name 'DFHeroes_Addonpack_21_Armaduras_UUID_Mark85_OBJ.zip' -print -quit)"
+          test -n "$ADDONPACK"
+          cp "$ADDONPACK" "$GITHUB_WORKSPACE/complete-package/addonpacks/"
+          cp "$GITHUB_WORKSPACE/dfheroes-build.log" "$GITHUB_WORKSPACE/complete-package/docs/" || true
+          cat > "$GITHUB_WORKSPACE/complete-package/LEIA-ME.txt" <<'EOF'
+          DFHeroes Geometry Addon - Minecraft 1.12.2 / Forge 14.23.5.2864
+
+          INSTALACAO:
+          1. Copie o arquivo da pasta mods para .minecraft/mods.
+          2. Extraia ou copie o ZIP da pasta addonpacks para a pasta addonpacks do perfil DFHeroes.
+          3. Mantenha o addonpack ZIP intacto; nao extraia os OBJ/MTL individualmente.
+          4. Inicie o perfil com Forge 1.12.2 e DFHeroes instalado.
+
+          IMPORTANTE:
+          A compilacao do JAR foi concluida no GitHub Actions. A renderizacao no cliente Zalith/Minecraft ainda precisa de teste em jogo.
+          O pacote original de modelos inclui 21 conjuntos de geometria OBJ/MTL.
+          EOF
+          cd "$GITHUB_WORKSPACE"
+          zip -qr DFHeroes-PACOTE-COMPLETO-1.12.2.zip complete-package
+
+      - name: Upload complete installation package
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFHeroes-PACOTE-COMPLETO-1.12.2
+          path: DFHeroes-PACOTE-COMPLETO-1.12.2.zip
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Upload Forge JAR
         if: success()
         uses: actions/upload-artifact@v4
