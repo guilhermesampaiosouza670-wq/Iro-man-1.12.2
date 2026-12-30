@@ -1,0 +1,90 @@
+name: Build DFHeroes Geometry Addon from Bundle
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "DFHeroes_21_ARMADURAS_GEOMETRIA_REVISAO_BOOTFIX.zip"
+      - ".github/workflows/build-dfheroes-geometry-from-bundle.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
+          cache: gradle
+
+      - name: Check and extract the existing full bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          LOG="$GITHUB_WORKSPACE/dfheroes-build.log"
+          : > "$LOG"
+          BUNDLE="$GITHUB_WORKSPACE/DFHeroes_21_ARMADURAS_GEOMETRIA_REVISAO_BOOTFIX.zip"
+          test -f "$BUNDLE"
+          unzip -tq "$BUNDLE"
+          mkdir -p "$RUNNER_TEMP/dfheroes-bundle" "$RUNNER_TEMP/dfheroes-source"
+          unzip -q "$BUNDLE" -d "$RUNNER_TEMP/dfheroes-bundle"
+          SOURCE_ZIP="$(find "$RUNNER_TEMP/dfheroes-bundle" -type f -name 'DFHeroes_Geometry_Addon_FORGE_1.12.2_SOURCE.zip' -print -quit)"
+          test -n "$SOURCE_ZIP"
+          unzip -tq "$SOURCE_ZIP"
+          unzip -q "$SOURCE_ZIP" -d "$RUNNER_TEMP/dfheroes-source"
+          WRAPPER="$(find "$RUNNER_TEMP/dfheroes-source" -type f -name gradlew -print -quit)"
+          test -n "$WRAPPER"
+          PROJECT_DIR="$(dirname "$WRAPPER")"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          {
+            echo "Bundle integrity: OK"
+            echo "Nested source archive: $SOURCE_ZIP"
+            echo "Gradle project: $PROJECT_DIR"
+            java -version
+          } 2>&1 | tee -a "$LOG"
+
+      - name: Build Forge 1.12.2 addon
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$PROJECT_DIR"
+          chmod +x ./gradlew
+          ./gradlew --no-daemon clean build --stacktrace 2>&1 | tee -a "$GITHUB_WORKSPACE/dfheroes-build.log"
+
+      - name: Collect JAR outputs
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/dfheroes-jars"
+          if [ -n "${PROJECT_DIR:-}" ] && [ -d "$PROJECT_DIR" ]; then
+            find "$PROJECT_DIR" -type f -path '*/build/libs/*.jar' ! -name '*-sources.jar' -exec cp {} "$GITHUB_WORKSPACE/dfheroes-jars/" \;
+          fi
+          ls -lah "$GITHUB_WORKSPACE/dfheroes-jars" || true
+
+      - name: Upload Forge JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFHeroes-Geometry-Addon-Forge-1.12.2
+          path: dfheroes-jars/*.jar
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: DFHeroes-Geometry-Build-Log
+          path: dfheroes-build.log
+          if-no-files-found: warn
+          retention-days: 14
