@@ -7,6 +7,7 @@ on:
     paths:
       - "DFHeroes_21_ARMADURAS_GEOMETRIA_REVISAO_BOOTFIX.zip"
       - ".github/workflows/build-dfheroes-geometry-from-bundle.yml"
+      - "README.md"
   workflow_dispatch:
 
 permissions:
