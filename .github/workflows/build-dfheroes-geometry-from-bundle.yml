@@ -25,7 +25,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "8"
-          cache: gradle
 
       - name: Check and extract the existing full bundle
         shell: bash
